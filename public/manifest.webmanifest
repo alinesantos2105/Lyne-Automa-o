@@ -1,0 +1,14 @@
+{
+  "name": "Lyne Automação",
+  "short_name": "Lyne",
+  "description": "Sua inteligência artificial de vendas.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090711",
+  "theme_color": "#100b1d",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
