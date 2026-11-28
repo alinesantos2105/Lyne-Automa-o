@@ -21,6 +21,14 @@ export default function AuthGate() {
     return () => listener.subscription.unsubscribe()
   }, [])
 
+  async function resetPassword() {
+    if (!supabase || !email.trim()) { setMessage('Digite seu e-mail para receber o link de recuperação.'); return }
+    setBusy(true); setMessage('')
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: window.location.origin })
+    setMessage(error ? error.message : 'Se esse e-mail estiver cadastrado, você receberá as instruções para redefinir sua senha.')
+    setBusy(false)
+  }
+
   async function submit(event: FormEvent) {
     event.preventDefault()
     if (!supabase) return
@@ -53,6 +61,7 @@ export default function AuthGate() {
     <label>Senha<div className="auth-input"><LockKeyhole size={17}/><input type="password" required minLength={6} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres" autoComplete={mode === 'login' ? 'current-password' : 'new-password'}/></div></label>
     {message && <div className="auth-message">{message}</div>}
     <button className="auth-submit" disabled={busy}>{busy ? 'Aguarde...' : mode === 'login' ? 'Entrar na Lyne' : 'Criar minha conta'}</button>
+    {mode === 'login' && <button type="button" className="auth-switch" disabled={busy} onClick={resetPassword}>Esqueci minha senha</button>}
     <button type="button" className="auth-switch" onClick={()=>{setMode(mode === 'login' ? 'signup' : 'login');setMessage('')}}>{mode === 'login' ? 'Ainda não tem conta? Criar cadastro' : 'Já tem uma conta? Entrar'}</button>
     <div className="auth-secure"> <LockKeyhole size={13}/> Seus dados são protegidos por autenticação e políticas de acesso.</div>
   </form></div>
