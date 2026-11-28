@@ -1,16 +1,14 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import App from './App'
+import AuthGate from './AuthGate'
 import './index.css'
 
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => {
-      console.error('Falha ao registrar o modo instalável:', error)
-    })
+    navigator.serviceWorker.register('/sw.js').catch(error => console.error('Falha ao registrar o modo instalável:', error))
   })
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode><App /></React.StrictMode>
+  <React.StrictMode><AuthGate /></React.StrictMode>
 )
