@@ -280,7 +280,8 @@ export default function App(){
       alert('Notificações da Lyne ativadas neste celular! 💜')
     }catch(error){
       console.error('Erro ao ativar notificações:',error)
-      alert('Não foi possível ativar as notificações agora. Confira sua conexão e tente novamente.')
+      const detail = error instanceof Error ? error.message : String(error)
+      alert('Falha ao ativar notificações: ' + detail)
     }finally{setPushBusy(false)}
   }
 
