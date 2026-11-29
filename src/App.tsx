@@ -208,7 +208,8 @@ export default function App(){
     if(error){alert('Não foi possível excluir a campanha: '+error.message);return}
     setCampaigns(current=>current.filter(item=>item.id!==campaign.id))
   }
-const resetAutomationForm=()=>{setAutomationName('');setAutomationAction('prepare_post');setAutomationProduct('');setAutomationPlatform('Shopee');setAutomationDate('');setAutomationStatus('draft');setAutomationMessage('');setEditingAutomation(null);setShowAutomationForm(false)}
+// Handlers de automações definidos no escopo do componente App.
+  const resetAutomationForm=()=>{setAutomationName('');setAutomationAction('prepare_post');setAutomationProduct('');setAutomationPlatform('Shopee');setAutomationDate('');setAutomationStatus('draft');setAutomationMessage('');setEditingAutomation(null);setShowAutomationForm(false)}
   const openAutomationEdit=(item:Automation)=>{setEditingAutomation(item);setAutomationName(item.name);setAutomationAction(item.action_type);setAutomationProduct(item.product_id||'');setAutomationPlatform(item.platform);setAutomationDate(item.scheduled_for?new Date(item.scheduled_for).toISOString().slice(0,16):'');setAutomationStatus(item.status);setAutomationMessage(item.message||'');setShowAutomationForm(true)}
   const saveAutomation=async()=>{
     if(!automationName.trim()||!supabase)return
