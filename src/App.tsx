@@ -68,6 +68,8 @@ export default function App(){
   const [automationDate,setAutomationDate] = useState('')
   const [automationStatus,setAutomationStatus] = useState<Automation['status']>('draft')
   const [automationMessage,setAutomationMessage] = useState('')
+  const normalizeAutomation=(row:any):Automation=>{const raw=typeof row.message==='string'?row.message:'';const match=raw.match(/^\[\[lyne_action:(prepare_post|send_reminder|share_link)\]\]\n?/);return {...row,action_type:match?.[1]||'prepare_post',message:match?raw.slice(match[0].length)||null:row.message} as Automation}
+  const encodeAutomationMessage=(action:Automation['action_type'],message:string)=>'[[lyne_action:'+action+']]\n'+message
 
   useEffect(()=>{
     let alive=true
@@ -99,9 +101,9 @@ export default function App(){
     async function loadAutomations(){
       if(!supabase)return
       setAutomationsLoading(true)
-      const {data,error}=await supabase.from('automations').select('id,name,action_type,product_id,platform,scheduled_for,status,message').order('created_at',{ascending:false})
+      const {data,error}=await supabase.from('automations').select('id,name,product_id,platform,scheduled_for,status,message').order('created_at',{ascending:false})
       if(error) console.error('Erro ao carregar automações:',error.message)
-      if(alive&&data)setAutomations(data as Automation[])
+      if(alive&&data)setAutomations(data.map(normalizeAutomation))
       if(alive)setAutomationsLoading(false)
     }
     loadAutomations()
@@ -215,15 +217,15 @@ export default function App(){
     if(!automationName.trim()||!supabase)return
     const {data:userData}=await supabase.auth.getUser()
     if(!userData.user)return
-    const payload={user_id:userData.user.id,name:automationName.trim(),action_type:automationAction,product_id:automationProduct||null,platform:automationPlatform,scheduled_for:automationDate?new Date(automationDate).toISOString():null,status:automationStatus,message:automationMessage.trim()||null}
+    const payload={user_id:userData.user.id,name:automationName.trim(),product_id:automationProduct||null,platform:automationPlatform,scheduled_for:automationDate?new Date(automationDate).toISOString():null,status:automationStatus,message:encodeAutomationMessage(automationAction,automationMessage.trim())}
     if(editingAutomation){
-      const {data,error}=await supabase.from('automations').update(payload).eq('id',editingAutomation.id).eq('user_id',userData.user.id).select('id,name,action_type,product_id,platform,scheduled_for,status,message').single()
+      const {data,error}=await supabase.from('automations').update(payload).eq('id',editingAutomation.id).eq('user_id',userData.user.id).select('id,name,product_id,platform,scheduled_for,status,message').single()
       if(error){alert('Não foi possível atualizar a automação: '+error.message);return}
-      if(data)setAutomations(current=>current.map(item=>item.id===editingAutomation.id?data as Automation:item))
+      if(data)setAutomations(current=>current.map(item=>item.id===editingAutomation.id?normalizeAutomation(data):item))
     }else{
-      const {data,error}=await supabase.from('automations').insert(payload).select('id,name,action_type,product_id,platform,scheduled_for,status,message').single()
+      const {data,error}=await supabase.from('automations').insert(payload).select('id,name,product_id,platform,scheduled_for,status,message').single()
       if(error){alert('Não foi possível salvar a automação: '+error.message);return}
-      if(data)setAutomations(current=>[data as Automation,...current])
+      if(data)setAutomations(current=>[normalizeAutomation(data),...current])
     }
     resetAutomationForm()
   }
