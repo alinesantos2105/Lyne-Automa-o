@@ -43,7 +43,7 @@ Deno.serve(async (request) => {
 
     const payload = JSON.stringify({
       title: automation.name || 'Lembrete da Lyne',
-      body: automation.message || 'Está na hora da sua atividade programada.',
+      body: (automation.message || '').replace(/^\\[\\[lyne_action:(prepare_post|send_reminder|share_link)\\]\\]\\n?/, '') || 'Está na hora da sua atividade programada.',
       tag: 'lyne-automation-' + automation.id,
       url: '/',
     })
