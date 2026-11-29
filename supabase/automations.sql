@@ -14,6 +14,17 @@ create table if not exists public.automations (
   message text,
   created_at timestamptz not null default now()
 );
+
+-- Compatibilidade com a tabela criada pela migration inicial antiga.
+-- CREATE TABLE IF NOT EXISTS não adiciona colunas a uma tabela já existente.
+alter table public.automations
+  add column if not exists action_type text not null default 'prepare_post',
+  add column if not exists product_id uuid null references public.products(id) on delete set null,
+  add column if not exists platform text not null default 'Outra',
+  add column if not exists scheduled_for timestamptz,
+  add column if not exists status text not null default 'draft',
+  add column if not exists message text;
+
 alter table public.automations enable row level security;
 drop policy if exists "Users can view their own automations" on public.automations;
 create policy "Users can view their own automations" on public.automations for select using (auth.uid() = user_id);
