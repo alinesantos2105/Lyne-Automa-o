@@ -16,9 +16,18 @@ const nav = [
 ]
 const money = (v:string) => v
 const parseBrazilianNumber = (value:string) => { const normalized=value.trim().replace(/\./g,'').replace(',','.').replace(/[^0-9.]/g,''); const parsed=Number(normalized); return Number.isFinite(parsed)&&parsed>0?parsed:null }
+const decodeBase64Url = (value:string) => {
+  const padding = '='.repeat((4 - value.length % 4) % 4)
+  const base64 = (value + padding).replace(/-/g, '+').replace(/_/g, '/')
+  const raw = window.atob(base64)
+  return Uint8Array.from(raw, char => char.charCodeAt(0))
+}
+
 export default function App(){
   const [active,setActive] = useState('Visão geral')
   const [mobileOpen,setMobileOpen] = useState(false)
+  const [pushBusy,setPushBusy] = useState(false)
+  const [pushEnabled,setPushEnabled] = useState(typeof Notification !== 'undefined' && Notification.permission === 'granted')
   const [products,setProducts] = useState(initialProducts)
   const [productsLoading,setProductsLoading] = useState(true)
   const [affiliateUrl,setAffiliateUrl] = useState('')
@@ -248,10 +257,37 @@ export default function App(){
     setAutomations(current=>current.map(a=>a.id===item.id?{...a,status:nextStatus}:a))
   }
 
+  const enablePushNotifications=async()=>{
+    if(!supabase){alert('A conexão com o Supabase não está disponível.');return}
+    if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){
+      alert('Este navegador não oferece suporte a notificações push. Abra a Lyne pelo Chrome no Android.')
+      return
+    }
+    const publicKey=import.meta.env.VITE_WEB_PUSH_PUBLIC_KEY
+    if(!publicKey){alert('A configuração das notificações ainda está sendo concluída. Tente novamente depois da publicação da próxima atualização.');return}
+    setPushBusy(true)
+    try{
+      const permission=await Notification.requestPermission()
+      if(permission!=='granted'){alert('A permissão de notificações não foi concedida. Você pode ativá-la nas configurações do navegador.');return}
+      const registration=await navigator.serviceWorker.ready
+      let subscription=await registration.pushManager.getSubscription()
+      if(!subscription){
+        subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeBase64Url(publicKey)})
+      }
+      const {error}=await supabase.functions.invoke('save-push-subscription',{body:{subscription:subscription.toJSON()}})
+      if(error)throw error
+      setPushEnabled(true)
+      alert('Notificações da Lyne ativadas neste celular! 💜')
+    }catch(error){
+      console.error('Erro ao ativar notificações:',error)
+      alert('Não foi possível ativar as notificações agora. Confira sua conexão e tente novamente.')
+    }finally{setPushBusy(false)}
+  }
+
   const createContent=()=>{if(!prompt.trim())return;setGenerated('✨ '+prompt+'\n\nUma oportunidade que você não pode perder! 💜 Aproveite essa oferta especial e garanta já o seu.\n\n🛒 Adicione ao carrinho e confira!\n\n#Achadinhos #OfertasDoDia #Shopee');}
   const copy=async()=>{await navigator.clipboard?.writeText(generated);setCopied(true);setTimeout(()=>setCopied(false),1600)}
   const Sidebar=()=> <aside className={'sidebar '+(mobileOpen?'open':'')}><div className="brand"><div className="brand-mark"><Sparkles size={21}/></div><div><strong>lyne<span>.</span></strong><small>AUTOMAÇÃO</small></div><button className="mobile-close" onClick={()=>setMobileOpen(false)}><X size={19}/></button></div><div className="workspace"><div className="workspace-avatar">L</div><div><b>Meu negócio</b><small>Plano inicial</small></div><ChevronDown size={15}/></div><p className="nav-caption">MENU PRINCIPAL</p><nav>{nav.map(item=><button key={item.label} className={'nav-item '+(active===item.label?'selected':'')} onClick={()=>{setActive(item.label);setMobileOpen(false)}}><item.icon size={18}/><span>{item.label}</span>{item.label==='Lyne IA'&&<span className="new-tag">IA</span>}</button>)}</nav><div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Precisa de ajuda?</b><p>Estamos aqui para facilitar suas vendas.</p><button onClick={()=>setActive('Lyne IA')}>Falar com a Lyne <ArrowUpRight size={14}/></button></div><div className="profile"><div className="profile-avatar">A</div><div><b>Minha conta</b><small>Afiliada</small></div><ChevronDown size={15}/></div></div></aside>
-  return <div className="app-shell"><Sidebar/>{mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}<main className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="status"><i/> Sistema operacional</div><button className="icon-btn"><Bell size={18}/><i/></button><div className="top-avatar">A</div></div></header><div className="page">
+  return <div className="app-shell"><Sidebar/>{mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}<main className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="status"><i/> Sistema operacional</div><button className="icon-btn" onClick={enablePushNotifications} disabled={pushBusy} title={pushEnabled?"Notificações ativadas":"Ativar notificações no celular"} aria-label="Ativar notificações no celular"><Bell size={18}/>{!pushEnabled&&<i/>}</button><div className="top-avatar">A</div></div></header><div className="page">
     {active==='Visão geral'&&<><div className="welcome-row"><div><div className="eyebrow"><span/> {currentDate}</div><h1>Bom dia! Vamos vender mais? <span>✦</span></h1><p className="subheading">Aqui está um resumo do seu negócio. Prepare-se para um dia produtivo.</p></div><button className="primary-btn" onClick={()=>{setActive('Produtos');setShowAdd(true)}}><Plus size={17}/> Novo produto</button></div>
     <div className="notice"><div className="notice-icon"><Sparkles size={18}/></div><div><b>Seu espaço de vendas está pronto para crescer!</b><p>Cadastre seus produtos e organize suas campanhas para começar.</p></div><button onClick={()=>setActive('Lyne IA')}>Conhecer a Lyne IA <ArrowUpRight size={15}/></button></div>
     <div className="section-head"><div><h2>Visão geral</h2><p>Indicadores do seu negócio</p></div><button className="period-btn">Últimos 7 dias <ChevronDown size={15}/></button></div>
