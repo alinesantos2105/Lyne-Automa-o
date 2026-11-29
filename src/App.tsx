@@ -56,6 +56,19 @@ export default function App(){
   const [campaignEnd,setCampaignEnd] = useState('')
   const [campaignStatus,setCampaignStatus] = useState<'planned'|'active'|'completed'>('planned')
   const [campaignNotes,setCampaignNotes] = useState('')
+  type Automation = {id:string;name:string;action_type:'prepare_post'|'send_reminder'|'share_link';product_id:string|null;platform:string;scheduled_for:string|null;status:'draft'|'active'|'paused';message:string|null}
+  const [automations,setAutomations] = useState<Automation[]>([])
+  const [automationsLoading,setAutomationsLoading] = useState(false)
+  const [showAutomationForm,setShowAutomationForm] = useState(false)
+  const [editingAutomation,setEditingAutomation] = useState<Automation|null>(null)
+  const [automationName,setAutomationName] = useState('')
+  const [automationAction,setAutomationAction] = useState<Automation['action_type']>('prepare_post')
+  const [automationProduct,setAutomationProduct] = useState('')
+  const [automationPlatform,setAutomationPlatform] = useState('Shopee')
+  const [automationDate,setAutomationDate] = useState('')
+  const [automationStatus,setAutomationStatus] = useState<Automation['status']>('draft')
+  const [automationMessage,setAutomationMessage] = useState('')
+
   useEffect(()=>{
     let alive=true
     async function loadProducts(){
@@ -71,6 +84,20 @@ export default function App(){
   useEffect(()=>{
     let alive=true
     async function loadCampaigns(){
+  useEffect(()=>{
+    let alive=true
+    async function loadAutomations(){
+      if(!supabase)return
+      setAutomationsLoading(true)
+      const {data,error}=await supabase.from('automations').select('id,name,action_type,product_id,platform,scheduled_for,status,message').order('created_at',{ascending:false})
+      if(error) console.error('Erro ao carregar automações:',error.message)
+      if(alive&&data)setAutomations(data as Automation[])
+      if(alive)setAutomationsLoading(false)
+    }
+    loadAutomations()
+    return ()=>{alive=false}
+  },[])
+
       if(!supabase)return
       setCampaignsLoading(true)
       const {data,error}=await supabase.from('campaigns').select('id,name,product_id,platform,start_date,end_date,status,notes').order('created_at',{ascending:false})
@@ -182,7 +209,44 @@ export default function App(){
     if(error){alert('Não foi possível excluir a campanha: '+error.message);return}
     setCampaigns(current=>current.filter(item=>item.id!==campaign.id))
   }
-  const createContent=()=>{if(!prompt.trim())return;setGenerated('✨ '+prompt+'\n\nUma oportunidade que você não pode perder! 💜 Aproveite essa oferta especial e garanta já o seu.\n\n🛒 Adicione ao carrinho e confira!\n\n#Achadinhos #OfertasDoDia #Shopee');}
+  const createContent=()=>{if(!prompt.trim())return;
+  const resetAutomationForm=()=>{setAutomationName('');setAutomationAction('prepare_post');setAutomationProduct('');setAutomationPlatform('Shopee');setAutomationDate('');setAutomationStatus('draft');setAutomationMessage('');setEditingAutomation(null);setShowAutomationForm(false)}
+  const openAutomationEdit=(item:Automation)=>{setEditingAutomation(item);setAutomationName(item.name);setAutomationAction(item.action_type);setAutomationProduct(item.product_id||'');setAutomationPlatform(item.platform);setAutomationDate(item.scheduled_for?new Date(item.scheduled_for).toISOString().slice(0,16):'');setAutomationStatus(item.status);setAutomationMessage(item.message||'');setShowAutomationForm(true)}
+  const saveAutomation=async()=>{
+    if(!automationName.trim()||!supabase)return
+    const {data:userData}=await supabase.auth.getUser()
+    if(!userData.user)return
+    const payload={user_id:userData.user.id,name:automationName.trim(),action_type:automationAction,product_id:automationProduct||null,platform:automationPlatform,scheduled_for:automationDate?new Date(automationDate).toISOString():null,status:automationStatus,message:automationMessage.trim()||null}
+    if(editingAutomation){
+      const {data,error}=await supabase.from('automations').update(payload).eq('id',editingAutomation.id).eq('user_id',userData.user.id).select('id,name,action_type,product_id,platform,scheduled_for,status,message').single()
+      if(error){alert('Não foi possível atualizar a automação: '+error.message);return}
+      if(data)setAutomations(current=>current.map(item=>item.id===editingAutomation.id?data as Automation:item))
+    }else{
+      const {data,error}=await supabase.from('automations').insert(payload).select('id,name,action_type,product_id,platform,scheduled_for,status,message').single()
+      if(error){alert('Não foi possível salvar a automação: '+error.message);return}
+      if(data)setAutomations(current=>[data as Automation,...current])
+    }
+    resetAutomationForm()
+  }
+  const deleteAutomation=async(item:Automation)=>{
+    if(!window.confirm('Deseja excluir a automação "'+item.name+'"?'))return
+    if(!supabase)return
+    const {data:userData}=await supabase.auth.getUser()
+    if(!userData.user)return
+    const {error}=await supabase.from('automations').delete().eq('id',item.id).eq('user_id',userData.user.id)
+    if(error){alert('Não foi possível excluir a automação: '+error.message);return}
+    setAutomations(current=>current.filter(a=>a.id!==item.id))
+  }
+  const toggleAutomation=async(item:Automation)=>{
+    if(!supabase)return
+    const nextStatus=item.status==='active'?'paused':'active'
+    const {data:userData}=await supabase.auth.getUser()
+    if(!userData.user)return
+    const {error}=await supabase.from('automations').update({status:nextStatus}).eq('id',item.id).eq('user_id',userData.user.id)
+    if(error){alert('Não foi possível alterar o status: '+error.message);return}
+    setAutomations(current=>current.map(a=>a.id===item.id?{...a,status:nextStatus}:a))
+  }
+setGenerated('✨ '+prompt+'\n\nUma oportunidade que você não pode perder! 💜 Aproveite essa oferta especial e garanta já o seu.\n\n🛒 Adicione ao carrinho e confira!\n\n#Achadinhos #OfertasDoDia #Shopee');}
   const copy=async()=>{await navigator.clipboard?.writeText(generated);setCopied(true);setTimeout(()=>setCopied(false),1600)}
   const Sidebar=()=> <aside className={'sidebar '+(mobileOpen?'open':'')}><div className="brand"><div className="brand-mark"><Sparkles size={21}/></div><div><strong>lyne<span>.</span></strong><small>AUTOMAÇÃO</small></div><button className="mobile-close" onClick={()=>setMobileOpen(false)}><X size={19}/></button></div><div className="workspace"><div className="workspace-avatar">L</div><div><b>Meu negócio</b><small>Plano inicial</small></div><ChevronDown size={15}/></div><p className="nav-caption">MENU PRINCIPAL</p><nav>{nav.map(item=><button key={item.label} className={'nav-item '+(active===item.label?'selected':'')} onClick={()=>{setActive(item.label);setMobileOpen(false)}}><item.icon size={18}/><span>{item.label}</span>{item.label==='Lyne IA'&&<span className="new-tag">IA</span>}</button>)}</nav><div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Precisa de ajuda?</b><p>Estamos aqui para facilitar suas vendas.</p><button onClick={()=>setActive('Lyne IA')}>Falar com a Lyne <ArrowUpRight size={14}/></button></div><div className="profile"><div className="profile-avatar">A</div><div><b>Minha conta</b><small>Afiliada</small></div><ChevronDown size={15}/></div></div></aside>
   return <div className="app-shell"><Sidebar/>{mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}<main className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className="status"><i/> Sistema operacional</div><button className="icon-btn"><Bell size={18}/><i/></button><div className="top-avatar">A</div></div></header><div className="page">
@@ -200,7 +264,15 @@ export default function App(){
     <div className="panel campaign-panel"><div className="panel-head"><div><h3>Planejamento de campanhas</h3><p>Edite, acompanhe ou remova suas campanhas</p></div><CalendarDays size={17} className="muted"/></div>
     {campaignsLoading?<div className="report-empty">Carregando campanhas...</div>:campaigns.length===0?<div className="report-empty"><div className="chart-art"><CalendarDays size={25}/></div><b>Suas campanhas começam aqui</b><p>Crie sua primeira campanha para organizar a divulgação dos seus produtos.</p></div>:<div className="campaign-list">{campaigns.map(campaign=>{const product=products.find(p=>p.id===campaign.product_id);return <div className="campaign-row" key={campaign.id}><div className="campaign-main"><div className="campaign-icon"><CalendarDays size={18}/></div><div><b>{campaign.name}</b><small>{product?product.name+' · ':''}{campaign.platform}</small><small>{campaign.start_date?new Date(campaign.start_date+'T00:00:00').toLocaleDateString('pt-BR'):'Sem data inicial'}{campaign.end_date?' até '+new Date(campaign.end_date+'T00:00:00').toLocaleDateString('pt-BR'):''}</small></div></div><span className={'campaign-status '+campaign.status}>{campaign.status==='planned'?'Planejada':campaign.status==='active'?'Em andamento':'Concluída'}</span><div className="action-buttons"><button className="secondary-btn" onClick={()=>openCampaignEdit(campaign)}><Pencil size={14}/> Editar</button><button className="secondary-btn" onClick={()=>deleteCampaign(campaign)}><Trash2 size={14}/> Excluir</button></div>{campaign.notes&&<p className="campaign-notes">{campaign.notes}</p>}</div>})}</div>}</div>
     {showCampaignForm&&<div className="modal-backdrop"><div className="modal"><div className="modal-head"><div><h3>{editingCampaign?'Editar campanha':'Nova campanha'}</h3><p>Defina os detalhes da sua divulgação</p></div><button className="icon-btn" onClick={resetCampaignForm}><X/></button></div><label>Nome da campanha</label><input className="field" value={campaignName} onChange={e=>setCampaignName(e.target.value)} placeholder="Ex.: Ofertas de fim de mês"/><label>Produto relacionado (opcional)</label><select className="field" value={campaignProduct} onChange={e=>setCampaignProduct(e.target.value)}><option value="">Nenhum produto específico</option>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><label>Plataforma</label><select className="field" value={campaignPlatform} onChange={e=>setCampaignPlatform(e.target.value)}><option>Shopee</option><option>Instagram</option><option>WhatsApp</option><option>Infoproduto</option><option>Outra</option></select><div className="campaign-date-grid"><div><label>Data inicial</label><input className="field" type="date" value={campaignStart} onChange={e=>setCampaignStart(e.target.value)}/></div><div><label>Data final</label><input className="field" type="date" min={campaignStart||undefined} value={campaignEnd} onChange={e=>setCampaignEnd(e.target.value)}/></div></div><label>Status</label><select className="field" value={campaignStatus} onChange={e=>setCampaignStatus(e.target.value as Campaign['status'])}><option value="planned">Planejada</option><option value="active">Em andamento</option><option value="completed">Concluída</option></select><label>Observações (opcional)</label><textarea className="field campaign-textarea" value={campaignNotes} onChange={e=>setCampaignNotes(e.target.value)} placeholder="Anote ideias, canais e detalhes da campanha..."/><div className="modal-actions"><button className="secondary-btn" onClick={resetCampaignForm}>Cancelar</button><button className="primary-btn" onClick={saveCampaign}>Salvar campanha</button></div></div></div>}</>}
-    {active==='Resultados'&&<><div className="welcome-row"><div><div className="eyebrow">ANÁLISE DO SEU CATÁLOGO</div><h1>Relatórios e resultados <span>✦</span></h1><p className="subheading">Uma visão organizada dos produtos e das comissões estimadas.</p></div><button className="secondary-btn" onClick={()=>setActive('Produtos')}><Package size={15}/> Ver catálogo</button></div>
+    {active==='Resultados'&&<>
+    {active==='Automações'&&<><div className="welcome-row"><div><div className="eyebrow">REGRAS E ROTINAS DO SEU NEGÓCIO</div><h1>Suas automações <span>✦</span></h1><p className="subheading">Organize ações, lembretes e conteúdos para suas divulgações.</p></div><button className="primary-btn" onClick={()=>{resetAutomationForm();setShowAutomationForm(true)}}><Plus size={17}/> Nova automação</button></div>
+    <div className="report-note"><Zap size={17}/><span><b>Central de automações.</b> Aqui você cadastra, organiza e ativa suas regras. A execução automática de publicações e mensagens será habilitada em uma próxima etapa, após conectar os serviços necessários.</span></div>
+    <div className="report-kpis"><div className="report-kpi"><small>Total de automações</small><strong>{automations.length}</strong><span>Regras cadastradas</span></div><div className="report-kpi"><small>Ativas</small><strong>{automations.filter(a=>a.status==='active').length}</strong><span>Regras habilitadas</span></div><div className="report-kpi"><small>Pausadas</small><strong>{automations.filter(a=>a.status==='paused').length}</strong><span>Temporariamente pausadas</span></div><div className="report-kpi"><small>Rascunhos</small><strong>{automations.filter(a=>a.status==='draft').length}</strong><span>Aguardando configuração</span></div></div>
+    <div className="panel campaign-panel"><div className="panel-head"><div><h3>Regras cadastradas</h3><p>Gerencie suas rotinas de divulgação</p></div><Workflow size={17} className="muted"/></div>
+    {automationsLoading?<div className="report-empty">Carregando automações...</div>:automations.length===0?<div className="report-empty"><div className="chart-art"><Workflow size={25}/></div><b>Vamos criar sua primeira automação?</b><p>Cadastre uma rotina para preparar conteúdos, lembrar você de divulgar ou compartilhar um link.</p></div>:<div className="campaign-list">{automations.map(item=>{const product=products.find(p=>p.id===item.product_id);return <div className="campaign-row automation-row" key={item.id}><div className="campaign-main"><div className="campaign-icon"><Workflow size={18}/></div><div><b>{item.name}</b><small>{item.action_type==='prepare_post'?'Preparar conteúdo':item.action_type==='send_reminder'?'Lembrete de divulgação':'Compartilhar link'} · {item.platform}{product?' · '+product.name:''}</small><small>{item.scheduled_for?'Agendada para '+new Date(item.scheduled_for).toLocaleString('pt-BR'):'Sem data definida'}</small></div></div><span className={'campaign-status '+(item.status==='active'?'active':item.status==='paused'?'completed':'planned')}>{item.status==='active'?'Ativa':item.status==='paused'?'Pausada':'Rascunho'}</span><div className="action-buttons"><button className="secondary-btn" onClick={()=>toggleAutomation(item)}>{item.status==='active'?'Pausar':'Ativar'}</button><button className="secondary-btn" onClick={()=>openAutomationEdit(item)}><Pencil size={14}/> Editar</button><button className="secondary-btn" onClick={()=>deleteAutomation(item)}><Trash2 size={14}/> Excluir</button></div>{item.message&&<p className="campaign-notes">{item.message}</p>}</div>})}</div>}</div>
+    {showAutomationForm&&<div className="modal-backdrop"><div className="modal"><div className="modal-head"><div><h3>{editingAutomation?'Editar automação':'Nova automação'}</h3><p>Configure sua regra de divulgação</p></div><button className="icon-btn" onClick={resetAutomationForm}><X/></button></div><label>Nome da automação</label><input className="field" value={automationName} onChange={e=>setAutomationName(e.target.value)} placeholder="Ex.: Lembrete das ofertas da semana"/><label>Tipo de ação</label><select className="field" value={automationAction} onChange={e=>setAutomationAction(e.target.value as Automation['action_type'])}><option value="prepare_post">Preparar conteúdo</option><option value="send_reminder">Lembrete de divulgação</option><option value="share_link">Compartilhar link de produto</option></select><label>Produto relacionado (opcional)</label><select className="field" value={automationProduct} onChange={e=>setAutomationProduct(e.target.value)}><option value="">Nenhum produto específico</option>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><label>Plataforma</label><select className="field" value={automationPlatform} onChange={e=>setAutomationPlatform(e.target.value)}><option>Shopee</option><option>Instagram</option><option>WhatsApp</option><option>Infoproduto</option><option>Outra</option></select><label>Data e horário (opcional)</label><input className="field" type="datetime-local" value={automationDate} onChange={e=>setAutomationDate(e.target.value)}/><label>Status</label><select className="field" value={automationStatus} onChange={e=>setAutomationStatus(e.target.value as Automation['status'])}><option value="draft">Rascunho</option><option value="active">Ativa</option><option value="paused">Pausada</option></select><label>Detalhes ou texto de referência (opcional)</label><textarea className="field campaign-textarea" value={automationMessage} onChange={e=>setAutomationMessage(e.target.value)} placeholder="Descreva o que deve ser preparado ou lembretes importantes..."/><div className="modal-actions"><button className="secondary-btn" onClick={resetAutomationForm}>Cancelar</button><button className="primary-btn" onClick={saveAutomation}>Salvar automação</button></div></div></div>}</>}
+
+<div className="welcome-row"><div><div className="eyebrow">ANÁLISE DO SEU CATÁLOGO</div><h1>Relatórios e resultados <span>✦</span></h1><p className="subheading">Uma visão organizada dos produtos e das comissões estimadas.</p></div><button className="secondary-btn" onClick={()=>setActive('Produtos')}><Package size={15}/> Ver catálogo</button></div>
     <div className="report-note"><Sparkles size={17}/><span><b>Relatório baseado nos produtos cadastrados.</b> As comissões são estimativas informadas no catálogo, não vendas ou pagamentos confirmados.</span></div>
     <div className="report-kpis"><div className="report-kpi"><small>Produtos no catálogo</small><strong>{products.length}</strong><span>Todos os status</span></div><div className="report-kpi"><small>Comissão estimada</small><strong>{dashboardStats.estimatedCommissions}</strong><span>Soma das comissões cadastradas</span></div><div className="report-kpi"><small>Produtos ativos</small><strong>{dashboardStats.active}</strong><span>Prontos para divulgação</span></div><div className="report-kpi"><small>Rascunhos</small><strong>{reportData.drafts}</strong><span>Aguardando ativação</span></div></div>
     <div className="report-grid"><section className="panel report-panel"><div className="panel-head"><div><h3>Comissões por plataforma</h3><p>Estimativa somada por origem dos produtos</p></div><Wallet size={17} className="muted"/></div><div className="platform-report">{reportData.platforms.map(item=>{const max=Math.max(...reportData.platforms.map(p=>p.commission),1);return <div className="platform-row" key={item.platform}><div className="platform-row-top"><b>{item.platform}</b><span>{item.commission.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}</span></div><div className="bar-track"><div className="bar-fill" style={{width:(item.commission/max*100)+'%'}}/></div><small>{item.count} {item.count===1?'produto':'produtos'}</small></div>})}</div></section>
