@@ -17,7 +17,7 @@ const nav = [
 const money = (v:string) => v
 const parseBrazilianNumber = (value:string) => { const normalized=value.trim().replace(/\./g,'').replace(',','.').replace(/[^0-9.]/g,''); const parsed=Number(normalized); return Number.isFinite(parsed)&&parsed>0?parsed:null }
 const decodeBase64Url = (value:string) => {
-  const cleaned = value.trim().replace(/^['\"]|['\"]$/g, '').replace(/\\s/g, '')
+  const cleaned = value.trim().replace(/^['\"]|['\"]$/g, '').replace(/\s/g, '')
   if (!/^[A-Za-z0-9_-]+$/.test(cleaned)) throw new Error('A chave pública VAPID contém caracteres inválidos. Confira VITE_WEB_PUSH_PUBLIC_KEY na Vercel.')
   const normalized = cleaned.replace(/-/g, '+').replace(/_/g, '/')
   const base64 = normalized + '='.repeat((4 - normalized.length % 4) % 4)
