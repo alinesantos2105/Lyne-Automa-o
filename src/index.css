@@ -83,3 +83,15 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webki
 /* Offer queue: readable WhatsApp message preview */
 .offer-message-block{grid-column:1/-1;margin-left:50px;min-width:0}.offer-message-label{display:block;margin-bottom:7px;font-size:9px;letter-spacing:.7px;text-transform:uppercase;color:#c49ae6}.offer-message-preview{margin:0;padding:13px 14px;border:1px solid #49345e;border-radius:10px;background:linear-gradient(145deg,#17111f,#100d16);color:#e8deef;font:11px/1.75 'DM Sans',sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
 @media(max-width:760px){.offer-message-block{margin-left:0}.offer-message-preview{font-size:12px;line-height:1.7;padding:12px}}
+
+ 
+/* Affiliate opportunity radar */
+.radar-list{display:grid}
+.radar-item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:14px;padding:15px 0;border-bottom:1px solid #2b2333}
+.radar-item:last-child{border-bottom:0}
+.radar-item-main{display:flex;align-items:center;gap:12px;min-width:0}
+.radar-item-info{min-width:0}
+.radar-item-info b{display:block;color:#eee7f2;font-size:11px;overflow-wrap:anywhere}
+.radar-item-info small{display:block;color:#93869e;font-size:9px;margin-top:4px}
+.radar-item .action-buttons{display:flex;justify-content:flex-end}
+@media(max-width:760px){.radar-item{grid-template-columns:1fr auto;gap:10px}.radar-item-main{grid-column:1/-1}.radar-item .action-buttons{grid-column:1/-1;justify-self:start;justify-content:flex-start}}
