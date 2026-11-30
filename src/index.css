@@ -24,3 +24,14 @@
 /* Automation manager */
 .automation-row .action-buttons{flex-wrap:wrap;justify-content:flex-end}
 @media(max-width:760px){.automation-row .action-buttons{grid-column:1/-1;justify-self:start;justify-content:flex-start}}
+
+
+/* Creator: multiple copy-ready variations */
+.creator-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.creator-options label{display:block;font-size:10px;color:#c2b6cc;margin:0 0 7px}
+.creator-versions{display:grid;gap:14px;margin-top:14px}
+.creator-version{border:1px solid #382d41;background:#15101d;border-radius:10px;padding:13px;min-width:0}
+.version-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.version-head>b{font-size:11px;color:#e9ddf2}
+.creator-version pre{margin-bottom:0}
+@media(max-width:520px){.creator-options{grid-template-columns:1fr}.version-head{align-items:flex-start;flex-wrap:wrap}}
