@@ -201,7 +201,7 @@ export default function App(){
     return formats.map((item,index)=>{
       const date=new Date(today)
       date.setDate(today.getDate()+index)
-      const candidates=activeProducts.filter(product=>product.name!==previousProduct).sort((a,b)=>(recentCounts[a.name]||0)-(recentCounts[b.name]||0)||(lastPublished[a.name]||0)-(lastPublished[b.name]||0)||(scheduledCounts[a.id]||0)-(scheduledCounts[b.id]||0))
+      const candidates=activeProducts.filter(product=>product.name!==previousProduct).sort((a,b)=>((recentCounts[a.name]||0)+(scheduledCounts[a.id]||0))-((recentCounts[b.name]||0)+(scheduledCounts[b.id]||0))||(lastPublished[a.name]||0)-(lastPublished[b.name]||0))
       const chosen=candidates[0]||activeProducts.find(product=>product.name===previousProduct)||null
       if(chosen){scheduledCounts[chosen.id]=(scheduledCounts[chosen.id]||0)+1;previousProduct=chosen.name}
       return {...item,date,dateKey:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),label:index===0?'Hoje':index===1?'Amanhã':date.toLocaleDateString('pt-BR',{weekday:'long'}),dateText:date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),product:chosen}
