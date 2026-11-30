@@ -41,3 +41,14 @@
 .creator-product-picker{margin:0 0 15px}
 .creator-product-picker>label{display:block;font-size:10px;color:#c2b6cc;margin:0 0 7px}
 .creator-product-hint{font-size:9px;line-height:1.5;color:#8f829d;margin:7px 2px 0}
+
+
+/* Mobile page scrolling: keep the document itself scrollable on touch devices */
+html,body,#root{min-height:100%;height:auto}
+html{overflow-y:auto;overscroll-behavior-y:auto}
+body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#root,.app-shell,.main,.page{overflow:visible}
+.app-shell{min-height:100vh;min-height:100dvh}
+.main{min-height:100vh;min-height:100dvh}
+.page{height:auto;min-height:calc(100vh - 60px);padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+@media(max-width:760px){html,body{overflow-y:auto;touch-action:pan-y}.page{padding-bottom:calc(40px + env(safe-area-inset-bottom))}}
