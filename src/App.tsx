@@ -375,18 +375,21 @@ export default function App(){
     }finally{setPushBusy(false)}
   }
 
-  const createContent=async()=>{
-    const request=prompt.trim()
+  const createContent=async(requestOverride?:string,options?:{platform?:string;format?:string;tone?:string})=>{
+    const request=(requestOverride??prompt).trim()
+    const platformSetting=options?.platform??creatorPlatform
+    const formatSetting=options?.format??creatorFormat
+    const toneSetting=options?.tone??creatorTone
     if(!request||generating)return
     setGenerating(true)
     setGenerated('')
     setGeneratedVersions([])
     try{
       const normalized=request.toLocaleLowerCase('pt-BR')
-      const isInfo=creatorPlatform==='infoproduto'||(creatorPlatform==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
-      const platform=creatorPlatform==='auto'?(normalized.includes('shopee')?'Shopee':isInfo?'Infoproduto':'Produto/serviço'):creatorPlatform==='shopee'?'Shopee':creatorPlatform==='infoproduto'?'Infoproduto':'Outro'
+      const isInfo=platformSetting==='infoproduto'||(platformSetting==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
+      const platform=platformSetting==='auto'?(normalized.includes('shopee')?'Shopee':isInfo?'Infoproduto':'Produto/serviço'):platformSetting==='shopee'?'Shopee':platformSetting==='infoproduto'?'Infoproduto':'Outro'
       const product=request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'seu produto'
-      const format=creatorFormat==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):creatorFormat
+      const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):creatorFormat
       const title=format==='reels'?'ROTEIRO PARA REELS':format==='stories'?'SEQUÊNCIA DE STORIES':format==='whatsapp'?'MENSAGEM PARA WHATSAPP':format==='instagram'?'LEGENDA PARA INSTAGRAM':'TEXTO DE DIVULGAÇÃO'
       const hooks=isInfo
         ? ['Quer aprender algo novo e avançar no seu objetivo?','✨ Conhecimento abre portas — que tal começar por aqui?','Está buscando um conteúdo para dar o próximo passo?']
@@ -402,12 +405,12 @@ export default function App(){
       const defaultCtas=format==='whatsapp'?['Me chama aqui que eu te envio o link! 💬','Quer o link? É só me chamar!','Salve esta mensagem e me peça o link quando quiser.']:isInfo?['Acesse o link, confira todos os detalhes e veja se é para você! 🔗','Clique para conhecer a proposta completa.','Confira o conteúdo e as condições no link!']:['Toque no link e confira os detalhes da oferta! 🛍️','Gostou? Clique no link para ver fotos e informações.','Confira o anúncio e veja se é o que você procura!']
       const hashtags=isInfo?'#Infoproduto #Aprendizado #Desenvolvimento #DicaDoDia':'#Achadinhos #DicaDeCompra #Ofertas #Shopee'
       const versions=hooks.map((hook,index)=>{
-        const selectedHook=creatorTone==='urgente'?urgentHooks[index]:creatorTone==='criativo'?hooks[(index+1)%3]:creatorTone==='profissional'?['Conheça uma opção que pode atender às suas necessidades.','Informação é essencial para uma boa escolha. Confira esta sugestão.','Veja os detalhes e avalie esta alternativa com tranquilidade.'][index]:hook
+        const selectedHook=toneSetting==='urgente'?urgentHooks[index]:toneSetting==='criativo'?hooks[(index+1)%3]:toneSetting==='profissional'?['Conheça uma opção que pode atender às suas necessidades.','Informação é essencial para uma boa escolha. Confira esta sugestão.','Veja os detalhes e avalie esta alternativa com tranquilidade.'][index]:hook
         const cta=creatorCta!=='auto'?creatorCta:defaultCtas[index]
         const body=bodies[index]
         const result=format==='stories'
           ? [title+' — VERSÃO '+(index+1),'','STORY 1 — '+selectedHook,'','STORY 2 — '+body,'','STORY 3 — '+cta,'',hashtags,'','Plataforma: '+platform,'','Confira preço, condições e disponibilidade antes de publicar.'].join('\n')
-          : [title+' — VERSÃO '+(index+1),'',selectedHook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'Tom: '+creatorTone,'','Confira as informações da oferta e não prometa resultados que não estejam comprovados.'].join('\n')
+          : [title+' — VERSÃO '+(index+1),'',selectedHook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'Tom: '+toneSetting,'','Confira as informações da oferta e não prometa resultados que não estejam comprovados.'].join('\n')
         return result
       })
       await Promise.resolve()
@@ -424,14 +427,17 @@ export default function App(){
   }
   const reuseSavedContent=(item:SavedContent)=>{
     const product=products.find(product=>product.name===item.product)
+    const platform=item.platform==='Shopee'?'shopee':item.platform==='Infoproduto'?'infoproduto':item.platform==='Outro'?'outro':'auto'
+    const format=['instagram','reels','stories','whatsapp'].includes(item.format)?item.format:'auto'
+    const nextTone=creatorTone==='persuasivo'?'criativo':creatorTone==='criativo'?'profissional':creatorTone==='profissional'?'urgente':'persuasivo'
+    const productName=product?.name||item.product
     setSelectedCreatorProduct(product?.id||'')
-    setPrompt(product?.name||item.product)
-    setCreatorPlatform(item.platform==='Shopee'?'shopee':item.platform==='Infoproduto'?'infoproduto':item.platform==='Outro'?'outro':'auto')
-    setCreatorFormat(['instagram','reels','stories','whatsapp'].includes(item.format)?item.format:'auto')
-    setCreatorTone(current=>current==='persuasivo'?'criativo':current==='criativo'?'profissional':current==='profissional'?'urgente':'persuasivo')
-    setGenerated('')
-    setGeneratedVersions([])
+    setPrompt(productName)
+    setCreatorPlatform(platform)
+    setCreatorFormat(format)
+    setCreatorTone(nextTone)
     setActive('Criador de conteúdo')
+    createContent(productName,{platform,format,tone:nextTone})
   }
   const removeSavedContent=(id:number)=>setSavedContents(current=>{const next=current.filter(item=>item.id!==id);try{localStorage.setItem('lyne-saved-contents-v1',JSON.stringify(next))}catch{}return next})
   const copySavedContent=async(value:string)=>{await navigator.clipboard?.writeText(value);alert('Conteúdo copiado!')}
