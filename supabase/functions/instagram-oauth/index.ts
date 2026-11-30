@@ -35,7 +35,7 @@ Deno.serve(async (request) => {
       const code = url.searchParams.get('code')
       const state = url.searchParams.get('state')
       const metaError = url.searchParams.get('error_description') || url.searchParams.get('error')
-      if (metaError) { const safeError = metaError.replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char] || char)); return new Response(`<h2>Conexão não autorizada</h2><p>${safeError}</p>`, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) }
+      if (metaError) { const safeError = metaError.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;').replace(/'/g, '&#39;'); return new Response(`<h2>Conexão não autorizada</h2><p>${safeError}</p>`, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) }
       if (!code || !state) return new Response('Parâmetros OAuth ausentes.', { status: 400 })
 
       const { data: stateRow, error: stateError } = await admin
