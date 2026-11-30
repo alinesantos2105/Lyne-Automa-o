@@ -274,9 +274,19 @@ export default function App(){
       const permission=await Notification.requestPermission()
       if(permission!=='granted'){alert('A permissão de notificações não foi concedida. Você pode ativá-la nas configurações do navegador.');return}
       const registration=await navigator.serviceWorker.ready
+      const applicationServerKey=decodeBase64Url(publicKey)
       let subscription=await registration.pushManager.getSubscription()
+      if(subscription){
+        const currentKey=subscription.options.applicationServerKey
+        const currentBytes=currentKey?new Uint8Array(currentKey):null
+        const keyMatches=!!currentBytes&&currentBytes.length===applicationServerKey.length&&currentBytes.every((byte,index)=>byte===applicationServerKey[index])
+        if(!keyMatches){
+          await subscription.unsubscribe()
+          subscription=null
+        }
+      }
       if(!subscription){
-        subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:decodeBase64Url(publicKey)})
+        subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey})
       }
       const {error}=await supabase.functions.invoke('save-push-subscription',{body:{subscription:subscription.toJSON()}})
       if(error)throw error
