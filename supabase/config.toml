@@ -1,3 +1,6 @@
 # Supabase Edge Function configuration.
 [functions.send-due-notifications]
 verify_jwt = false
+
+[functions.instagram-oauth]
+verify_jwt = false
