@@ -389,7 +389,7 @@ export default function App(){
       const isInfo=platformSetting==='infoproduto'||(platformSetting==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
       const platform=platformSetting==='auto'?(normalized.includes('shopee')?'Shopee':isInfo?'Infoproduto':'Produto/serviço'):platformSetting==='shopee'?'Shopee':platformSetting==='infoproduto'?'Infoproduto':'Outro'
       const product=request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'seu produto'
-      const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):creatorFormat
+      const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):formatSetting
       const title=format==='reels'?'ROTEIRO PARA REELS':format==='stories'?'SEQUÊNCIA DE STORIES':format==='whatsapp'?'MENSAGEM PARA WHATSAPP':format==='instagram'?'LEGENDA PARA INSTAGRAM':'TEXTO DE DIVULGAÇÃO'
       const hooks=isInfo
         ? ['Quer aprender algo novo e avançar no seu objetivo?','✨ Conhecimento abre portas — que tal começar por aqui?','Está buscando um conteúdo para dar o próximo passo?']
