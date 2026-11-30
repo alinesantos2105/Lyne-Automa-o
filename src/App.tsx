@@ -337,13 +337,13 @@ export default function App(){
         const cta=creatorCta!=='auto'?creatorCta:defaultCtas[index]
         const body=bodies[index]
         const result=format==='stories'
-          ? [title+' — VERSÃO '+(index+1),'','STORY 1 — '+selectedHook,'','STORY 2 — '+body,'','STORY 3 — '+cta,'',hashtags,'','Plataforma: '+platform,'','Confira preço, condições e disponibilidade antes de publicar.'].join('\\n')
-          : [title+' — VERSÃO '+(index+1),'',selectedHook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'Tom: '+creatorTone,'','Confira as informações da oferta e não prometa resultados que não estejam comprovados.'].join('\\n')
+          ? [title+' — VERSÃO '+(index+1),'','STORY 1 — '+selectedHook,'','STORY 2 — '+body,'','STORY 3 — '+cta,'',hashtags,'','Plataforma: '+platform,'','Confira preço, condições e disponibilidade antes de publicar.'].join('\n')
+          : [title+' — VERSÃO '+(index+1),'',selectedHook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'Tom: '+creatorTone,'','Confira as informações da oferta e não prometa resultados que não estejam comprovados.'].join('\n')
         return result
       })
       await Promise.resolve()
       setGeneratedVersions(versions)
-      setGenerated(versions.join('\\n\\n------------------------------\\n\\n'))
+      setGenerated(versions.join('\n\n------------------------------\n\n'))
     }catch(error){
       console.error('Erro ao montar conteúdo:',error)
       alert('Não foi possível montar o conteúdo. Tente novamente.')
