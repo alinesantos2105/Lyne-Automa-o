@@ -50,6 +50,7 @@ Deno.serve(async (request) => {
     if (error) throw new Error(`Erro na tabela automations: ${error.message}`)
 
     let sent = 0
+    const pushErrors: Array<{ statusCode: number | null; message: string }> = []
     for (const automation of due || []) {
       stage = 'buscar inscrição de notificação'
       const { data: subscriptions, error: subscriptionError } = await admin
@@ -74,11 +75,13 @@ Deno.serve(async (request) => {
           await webpush.sendNotification(item.subscription, payload)
           delivered = true
         } catch (error) {
-          const statusCode = (error as { statusCode?: number }).statusCode
+          const statusCode = (error as { statusCode?: number }).statusCode ?? null
+          const message = error instanceof Error ? error.message : String(error)
+          pushErrors.push({ statusCode, message })
           if (statusCode === 404 || statusCode === 410) {
             await admin.from('push_subscriptions').delete().eq('id', item.id)
           } else {
-            console.error('Falha ao enviar push:', error)
+            console.error('Falha ao enviar push:', statusCode, message)
           }
         }
       }
@@ -94,7 +97,7 @@ Deno.serve(async (request) => {
       }
     }
 
-    return Response.json({ checked: due?.length || 0, sent }, { headers: corsHeaders })
+    return Response.json({ checked: due?.length || 0, sent, pushErrors }, { headers: corsHeaders })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     console.error(`Falha em ${stage}:`, message)
