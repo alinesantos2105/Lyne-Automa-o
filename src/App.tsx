@@ -316,7 +316,7 @@ export default function App(){
       const normalized=request.toLocaleLowerCase('pt-BR')
       const isInfo=creatorPlatform==='infoproduto'||(creatorPlatform==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
       const platform=creatorPlatform==='auto'?(normalized.includes('shopee')?'Shopee':isInfo?'Infoproduto':'Produto/serviço'):creatorPlatform==='shopee'?'Shopee':creatorPlatform==='infoproduto'?'Infoproduto':'Outro'
-      const product=request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\\s+(uma?\\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\\s*(para|sobre|de|do|da)?\\s*/i,'').replace(/^(divulgar|promover)\\s+/i,'').replace(/[.!?]+$/,'').trim()||'seu produto'
+      const product=request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'seu produto'
       const format=creatorFormat==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):creatorFormat
       const title=format==='reels'?'ROTEIRO PARA REELS':format==='stories'?'SEQUÊNCIA DE STORIES':format==='whatsapp'?'MENSAGEM PARA WHATSAPP':format==='instagram'?'LEGENDA PARA INSTAGRAM':'TEXTO DE DIVULGAÇÃO'
       const hooks=isInfo
