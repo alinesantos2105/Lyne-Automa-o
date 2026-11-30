@@ -35,3 +35,9 @@
 .version-head>b{font-size:11px;color:#e9ddf2}
 .creator-version pre{margin-bottom:0}
 @media(max-width:520px){.creator-options{grid-template-columns:1fr}.version-head{align-items:flex-start;flex-wrap:wrap}}
+
+
+/* Saved product selector in the content creator */
+.creator-product-picker{margin:0 0 15px}
+.creator-product-picker>label{display:block;font-size:10px;color:#c2b6cc;margin:0 0 7px}
+.creator-product-hint{font-size:9px;line-height:1.5;color:#8f829d;margin:7px 2px 0}
