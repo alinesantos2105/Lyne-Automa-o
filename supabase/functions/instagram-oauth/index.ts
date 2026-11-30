@@ -35,7 +35,7 @@ Deno.serve(async (request) => {
       const code = url.searchParams.get('code')
       const state = url.searchParams.get('state')
       const metaError = url.searchParams.get('error_description') || url.searchParams.get('error')
-      if (metaError) return new Response(`<h2>Conexão não autorizada</h2><p>${metaError}</p>`, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
+      if (metaError) { const safeError = metaError.replace(/[&<>\"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', "'": '&#39;' }[char] || char)); return new Response(`<h2>Conexão não autorizada</h2><p>${safeError}</p>`, { status: 400, headers: { 'Content-Type': 'text/html; charset=utf-8' } }) }
       if (!code || !state) return new Response('Parâmetros OAuth ausentes.', { status: 400 })
 
       const { data: stateRow, error: stateError } = await admin
@@ -101,6 +101,14 @@ Deno.serve(async (request) => {
     if (!jwt) return json({ error: 'Faça login na Lyne antes de conectar o Instagram.' }, 401)
     const { data: authData, error: authError } = await admin.auth.getUser(jwt)
     if (authError || !authData.user) return json({ error: 'Sessão inválida. Entre novamente na Lyne.' }, 401)
+
+    const body = await request.json().catch(() => ({}))
+    if (body?.action === 'status') {
+      const { data: connection, error: connectionError } = await admin.from('instagram_connections').select('instagram_user_id, token_expires_at').eq('user_id', authData.user.id).maybeSingle()
+      if (connectionError) throw connectionError
+      const valid = Boolean(connection?.instagram_user_id && connection?.token_expires_at && new Date(connection.token_expires_at).getTime() > Date.now())
+      return json({ connected: valid, instagram_user_id: valid ? connection.instagram_user_id : null, token_expires_at: valid ? connection.token_expires_at : null })
+    }
 
     const appId = requiredEnv('INSTAGRAM_APP_ID')
     const stateBytes = crypto.getRandomValues(new Uint8Array(32))
