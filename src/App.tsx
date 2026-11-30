@@ -310,8 +310,8 @@ export default function App(){
       const isInfo=normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')
       const platform=normalized.includes('shopee')?'Shopee':isInfo?'Infoproduto':'produto/serviço'
       const product=request
-        .replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|mont(e|ar))\\s+(uma?\\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\\s*(para|sobre|de|do|da)?\\s*/i,'')
-        .replace(/^(divulgar|promover)\\s+/i,'')
+        .replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'')
+        .replace(/^(divulgar|promover)\s+/i,'')
         .replace(/[.!?]+$/,'')
         .trim() || 'seu produto'
       const isWhats=normalized.includes('whatsapp')||normalized.includes('grupo')
@@ -324,7 +324,7 @@ export default function App(){
         : 'Olha essa opção: '+product+'. Vale a pena conhecer os detalhes e conferir as informações diretamente na página do produto.'
       const cta=isWhats?'Me chama se quiser o link! 💬':'Acesse o link e confira os detalhes! 🔗'
       const hashtags=isInfo?'#Infoproduto #Aprendizado #DicaDoDia #Oportunidade':'#Achadinhos #DicaDeCompra #Ofertas #Shopee'
-      const result=[title,'',hook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'','Observação: confira preço, condições, características e disponibilidade antes de publicar.'].join('\\n')
+      const result=[title,'',hook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'','Observação: confira preço, condições, características e disponibilidade antes de publicar.'].join('\n')
       await Promise.resolve()
       setGenerated(result)
     }catch(error){
