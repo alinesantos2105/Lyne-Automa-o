@@ -192,13 +192,21 @@ export default function App(){
       {channel:'Instagram',format:'Stories',creatorFormat:'stories',tip:'Use fotos e informações reais do anúncio para apresentar a opção'},
       {channel:'Instagram',format:'Legenda para publicação',creatorFormat:'instagram',tip:'Finalize a semana com uma nova abordagem e um convite para conhecer o produto'}
     ]
+    const recentCutoff=Date.now()-7*24*60*60*1000
+    const recentCounts=publishedHistory.filter(record=>new Date(record.publishedAt).getTime()>=recentCutoff).reduce((acc,record)=>({...acc,[record.product]:(acc[record.product]||0)+1}),{} as Record<string,number>)
+    const lastPublished=publishedHistory.reduce((acc,record)=>{const time=new Date(record.publishedAt).getTime();if(!acc[record.product]||time>acc[record.product])acc[record.product]=time;return acc},{} as Record<string,number>)
+    const scheduledCounts:Record<string,number>={}
+    let previousProduct=''
     const today=new Date()
     return formats.map((item,index)=>{
       const date=new Date(today)
       date.setDate(today.getDate()+index)
-      return {...item,date,dateKey:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),label:index===0?'Hoje':index===1?'Amanhã':date.toLocaleDateString('pt-BR',{weekday:'long'}),dateText:date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),product:activeProducts.length?activeProducts[index%activeProducts.length]:null}
+      const candidates=activeProducts.filter(product=>product.name!==previousProduct).sort((a,b)=>(recentCounts[a.name]||0)-(recentCounts[b.name]||0)||(lastPublished[a.name]||0)-(lastPublished[b.name]||0)||(scheduledCounts[a.id]||0)-(scheduledCounts[b.id]||0))
+      const chosen=candidates[0]||activeProducts.find(product=>product.name===previousProduct)||null
+      if(chosen){scheduledCounts[chosen.id]=(scheduledCounts[chosen.id]||0)+1;previousProduct=chosen.name}
+      return {...item,date,dateKey:[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-'),label:index===0?'Hoje':index===1?'Amanhã':date.toLocaleDateString('pt-BR',{weekday:'long'}),dateText:date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}),product:chosen}
     })
-  },[products])
+  },[products,publishedHistory])
   const publishedLast7Days=publishedHistory.filter(item=>Date.now()-new Date(item.publishedAt).getTime()<=7*24*60*60*1000&&Date.now()-new Date(item.publishedAt).getTime()>=0)
   const publishedThisMonth=publishedHistory.filter(item=>{const date=new Date(item.publishedAt);const now=new Date();return date.getFullYear()===now.getFullYear()&&date.getMonth()===now.getMonth()})
   const publicationChannels=Object.entries(publishedHistory.reduce((acc,item)=>({...acc,[item.channel]:(acc[item.channel]||0)+1}),{} as Record<string,number>)).sort((a,b)=>b[1]-a[1])
