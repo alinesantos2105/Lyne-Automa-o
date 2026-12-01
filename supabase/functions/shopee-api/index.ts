@@ -1,0 +1,86 @@
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+  'Access-Control-Allow-Methods': 'POST, OPTIONS',
+}
+
+const json = (body: unknown, status = 200) =>
+  Response.json(body, { status, headers: corsHeaders })
+
+const requiredEnv = (name: string) => {
+  const value = Deno.env.get(name)
+  if (!value) throw new Error(`Segredo ${name} não configurado no Supabase.`)
+  return value
+}
+
+const sha256 = async (value: string) => {
+  const bytes = new TextEncoder().encode(value)
+  const digest = await crypto.subtle.digest('SHA-256', bytes)
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('')
+}
+
+Deno.serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders })
+  if (request.method !== 'POST') return json({ error: 'Método não permitido.' }, 405)
+
+  try {
+    const supabaseUrl = requiredEnv('SUPABASE_URL')
+    const serviceRoleKey = requiredEnv('SUPABASE_SERVICE_ROLE_KEY')
+    const authorization = request.headers.get('Authorization') || ''
+    const jwt = authorization.replace(/^Bearer\s+/i, '')
+    if (!jwt) return json({ error: 'Faça login na Lyne antes de testar a conexão.' }, 401)
+
+    const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      headers: { apikey: serviceRoleKey, Authorization: `Bearer ${jwt}` },
+    })
+    if (!authResponse.ok) return json({ error: 'Sessão inválida. Entre novamente na Lyne.' }, 401)
+
+    const appId = requiredEnv('SHOPEE_APP_ID').trim()
+    const appSecret = requiredEnv('SHOPEE_APP_SECRET').trim()
+    if (!/^[0-9]+$/.test(appId) || !appSecret) {
+      return json({ error: 'As credenciais da Shopee não parecem estar no formato esperado. Confira os segredos no Supabase.' }, 500)
+    }
+
+    const query = 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
+    const payload = JSON.stringify({ query })
+    const timestamp = Math.floor(Date.now() / 1000).toString()
+    const signature = await sha256(appId + timestamp + payload + appSecret)
+
+    const response = await fetch('https://open-api.affiliate.shopee.com.br/graphql', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}`,
+      },
+      body: payload,
+      signal: AbortSignal.timeout(20000),
+    })
+
+    const result = await response.json().catch(() => null)
+    if (!response.ok) {
+      console.error('Shopee API HTTP error:', response.status)
+      return json({ connected: false, error: 'A Shopee recusou a solicitação. Confira as credenciais e a liberação da API.' }, 502)
+    }
+    if (result?.errors?.length) {
+      console.error('Shopee GraphQL error:', JSON.stringify(result.errors))
+      return json({ connected: false, error: 'A Shopee retornou um erro GraphQL. A API respondeu, mas a consulta de teste não foi aceita.' }, 502)
+    }
+
+    const nodes = result?.data?.productOfferV2?.nodes
+    if (!Array.isArray(nodes)) {
+      console.error('Unexpected Shopee API response:', JSON.stringify(result).slice(0, 1200))
+      return json({ connected: false, error: 'A resposta da Shopee veio em um formato inesperado.' }, 502)
+    }
+
+    return json({
+      connected: true,
+      message: 'Conexão com a API de Afiliados da Shopee validada.',
+      sampleCount: nodes.length,
+      sampleProduct: nodes[0]?.productName || null,
+    })
+  } catch (error) {
+    console.error('shopee-api:', error)
+    const message = error instanceof Error ? error.message : 'Falha ao testar a conexão com a Shopee.'
+    return json({ connected: false, error: message }, 500)
+  }
+})
