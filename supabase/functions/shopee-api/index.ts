@@ -41,7 +41,12 @@ Deno.serve(async (request) => {
       return json({ error: 'As credenciais da Shopee não parecem estar no formato esperado. Confira os segredos no Supabase.' }, 500)
     }
 
-    const query = 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
+    const input = await request.json().catch(() => ({}))
+    const action = input?.action === 'offers' ? 'offers' : 'test'
+    const keyword = typeof input?.keyword === 'string' ? input.keyword.trim().slice(0, 80) : ''
+    const query = action === 'offers'
+      ? `query { productOfferV2(keyword: ${JSON.stringify(keyword)}, listType: 0, sortType: 2, page: 1, limit: 20) { nodes { itemId productName offerLink } } }`
+      : 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
     const payload = JSON.stringify({ query })
     const timestamp = Math.floor(Date.now() / 1000).toString()
     const signature = await sha256(appId + timestamp + payload + appSecret)
@@ -70,6 +75,18 @@ Deno.serve(async (request) => {
     if (!Array.isArray(nodes)) {
       console.error('Unexpected Shopee API response:', JSON.stringify(result).slice(0, 1200))
       return json({ connected: false, error: 'A resposta da Shopee veio em um formato inesperado.' }, 502)
+    }
+
+    if (action === 'offers') {
+      return json({
+        connected: true,
+        offers: nodes.map((item: any) => ({
+          itemId: String(item.itemId ?? ''),
+          productName: String(item.productName ?? ''),
+          offerLink: String(item.offerLink ?? ''),
+        })).filter((item: any) => item.productName),
+        count: nodes.length,
+      })
     }
 
     return json({
