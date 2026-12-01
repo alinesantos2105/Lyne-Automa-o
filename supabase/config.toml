@@ -4,3 +4,6 @@ verify_jwt = false
 
 [functions.instagram-oauth]
 verify_jwt = false
+
+[functions.shopee-api]
+verify_jwt = false
