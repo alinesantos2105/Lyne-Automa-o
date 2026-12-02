@@ -506,10 +506,10 @@ export default function App(){
       '✨ '+campaign.name.toLocaleUpperCase('pt-BR'),
       product?'🛍️ '+product.name:'',
       product?.price&&product.price!=='—'?'💰 '+product.price:'',
-      product?.affiliateUrl?'👇 Confira a oferta aqui:\\n'+product.affiliateUrl:'Confira essa oportunidade! 💜',
-      '',
+      product?.affiliateUrl?'👇 Confira a oferta aqui':'Confira essa oportunidade! 💜',
+      product?.affiliateUrl||'',
       '💜 Promos da Lyne'
-    ].filter(Boolean).join('\\n')
+    ].filter(Boolean).join('\n')
     const imageData=campaignImages[campaign.id]
     if(imageData){
       try{
