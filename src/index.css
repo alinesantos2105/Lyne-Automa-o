@@ -182,3 +182,12 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webki
 .daily-action-row>strong{display:grid;place-items:center;min-width:26px;height:26px;padding:0 7px;border-radius:20px;background:#39244d;color:#d7b5ff;font-size:11px}
 .daily-action-arrow{color:#b99bd0;flex-shrink:0}
 @media(max-width:600px){.daily-actions-panel{padding:16px}.daily-action-row{padding:11px}.daily-action-copy b{font-size:11px}.daily-action-copy small{font-size:9px}}
+
+
+/* Motor de automações: histórico de execução */
+.automation-history-panel{margin:0 0 18px}
+.automation-run-row{align-items:center}
+.automation-run-row .campaign-main{min-width:0;flex:1}
+.automation-run-row .campaign-main>div:last-child{min-width:0}
+.automation-run-row .campaign-main small{overflow-wrap:anywhere}
+@media(max-width:650px){.automation-run-row{align-items:flex-start;flex-direction:column;gap:10px}.automation-run-row>.campaign-status{margin-left:50px}}
