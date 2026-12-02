@@ -115,3 +115,21 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webki
 .commission-bar{background:linear-gradient(180deg,#8bd9a8,#39845c)}
 .sales-chart-column small{font-size:8px;color:#93869e;white-space:nowrap}
 @media(max-width:760px){.sales-period-row{align-items:flex-start;flex-direction:column}.sales-period-select{width:100%}.sales-chart{gap:3px}.sales-chart-column small{font-size:7px}}
+
+/* Comparativo Shopee e infoprodutos */
+.platform-comparison-panel{margin:0 0 15px}
+.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin-top:17px}
+.comparison-card{min-width:0;padding:16px;border:1px solid #382d41;border-radius:12px;background:linear-gradient(145deg,#191321,#120f18)}
+.comparison-card-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:13px}
+.comparison-card-head b{font-size:12px;color:#eee7f2}
+.comparison-card-head span{font-size:9px;color:#b99bd0;background:#39244d;padding:5px 8px;border-radius:20px}
+.comparison-card>strong{display:block;font-size:22px;color:#e8d9fa;overflow-wrap:anywhere}
+.comparison-card>small{display:block;margin-top:3px;color:#93869e;font-size:9px}
+.comparison-track{height:7px;margin:14px 0;background:#302638;border-radius:10px;overflow:hidden}
+.comparison-track i{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#7740a8,#c58aff);transition:width .25s ease}
+.comparison-details{display:grid;gap:8px}
+.comparison-details span{display:flex;justify-content:space-between;gap:8px;color:#a99db2;font-size:10px}
+.comparison-details b{color:#e5dbea;text-align:right}
+.comparison-empty,.comparison-winner{margin:13px 0 0;color:#a99db2;font-size:10px;line-height:1.6}
+.comparison-winner b{color:#d7b5ff}
+@media(max-width:560px){.comparison-grid{grid-template-columns:1fr}.comparison-card{padding:14px}.comparison-card>strong{font-size:20px}}
