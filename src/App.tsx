@@ -112,6 +112,7 @@ export default function App(){
   const [saleNotes,setSaleNotes] = useState('')
   type Campaign = {id:string;name:string;product_id:string|null;platform:string;start_date:string|null;end_date:string|null;status:'planned'|'active'|'completed';notes:string|null}
   const [campaigns,setCampaigns] = useState<Campaign[]>([])
+  const [campaignImages,setCampaignImages] = useState<Record<string,string>>(()=>{try{return JSON.parse(localStorage.getItem('lyne_campaign_images')||'{}')}catch{return {}}})
   const [campaignsLoading,setCampaignsLoading] = useState(false)
   const [showCampaignForm,setShowCampaignForm] = useState(false)
   const [editingCampaign,setEditingCampaign] = useState<Campaign|null>(null)
@@ -470,15 +471,61 @@ export default function App(){
     const message=buildCampaignMessage(campaign)
     window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener,noreferrer')
   }
+  const saveCampaignImage=(campaign:Campaign,file?:File)=>{
+    if(!file)return
+    if(!file.type.startsWith('image/')){alert('Escolha um arquivo de imagem.');return}
+    const reader=new FileReader()
+    reader.onload=()=>{
+      const source=String(reader.result||'')
+      const image=new Image()
+      image.onload=()=>{
+        const maxWidth=1440
+        const scale=Math.min(1,maxWidth/image.width)
+        const canvas=document.createElement('canvas')
+        canvas.width=Math.round(image.width*scale);canvas.height=Math.round(image.height*scale)
+        const context=canvas.getContext('2d')
+        if(!context){alert('Não foi possível preparar esta imagem.');return}
+        context.drawImage(image,0,0,canvas.width,canvas.height)
+        const compressed=canvas.toDataURL('image/jpeg',0.82)
+        try{
+          const next={...campaignImages,[campaign.id]:compressed}
+          localStorage.setItem('lyne_campaign_images',JSON.stringify(next))
+          setCampaignImages(next)
+          alert('Imagem adicionada à campanha! Agora você pode compartilhar no Status.')
+        }catch{alert('A imagem ficou grande demais para salvar neste aparelho. Escolha uma imagem menor.')}
+      }
+      image.onerror=()=>alert('Não foi possível abrir esta imagem.')
+      image.src=source
+    }
+    reader.onerror=()=>alert('Não foi possível ler a imagem selecionada.')
+    reader.readAsDataURL(file)
+  }
   const prepareCampaignStatus=async(campaign:Campaign)=>{
-    const message=buildCampaignMessage(campaign)
+    const product=products.find(item=>item.id===campaign.product_id)
+    const message=['✨ '+campaign.name,product?'🛍️ '+product.name:'',product?.price&&product.price!=='—'?'💰 '+product.price:'',product?.affiliateUrl?'Garanta a sua pelo link: '+product.affiliateUrl:'Confira essa oportunidade! 💜'].filter(Boolean).join('\\n')
+    const imageData=campaignImages[campaign.id]
+    if(imageData){
+      try{
+        const response=await fetch(imageData)
+        const blob=await response.blob()
+        const file=new File([blob],'lyne-campanha.jpg',{type:'image/jpeg'})
+        if(navigator.canShare?.({files:[file]})&&navigator.share){
+          await navigator.share({files:[file],text:message,title:campaign.name})
+          return
+        }
+        alert('Este navegador não permite compartilhar a imagem diretamente. A imagem está salva nesta campanha; use o botão de imagem para abri-la e compartilhe pelo menu do celular.')
+        window.open(imageData,'_blank','noopener,noreferrer')
+        return
+      }catch(error){
+        if(error instanceof Error&&error.name==='AbortError')return
+        alert('Não foi possível abrir o compartilhamento da imagem neste aparelho. Tente novamente ou compartilhe a imagem pela galeria.')
+      }
+    }
     try{
       if(!navigator.clipboard?.writeText)throw new Error('clipboard')
       await navigator.clipboard.writeText(message)
-      alert('Texto da campanha copiado! Abra o WhatsApp, vá em Atualizações > Meu status e cole o texto. Se quiser usar uma imagem, selecione a arte na galeria antes de publicar.')
-    }catch{
-      window.prompt('Copie o texto abaixo para usar no Status do WhatsApp:',message)
-    }
+      alert('Legenda copiada! Adicione uma imagem à campanha para compartilhar a arte junto com o texto.')
+    }catch{window.prompt('Copie a legenda para o Status do WhatsApp:',message)}
   }
   const deleteCampaign=async(campaign:Campaign)=>{
     if(!window.confirm('Deseja excluir a campanha "'+campaign.name+'"?'))return
@@ -694,7 +741,7 @@ export default function App(){
     {active==='Campanhas'&&<><div className="welcome-row"><div><div className="eyebrow">PLANEJAMENTO DE DIVULGAÇÃO</div><h1>Suas campanhas <span>✦</span></h1><p className="subheading">Organize suas divulgações, produtos e datas em um só lugar.</p></div><button className="primary-btn" onClick={()=>{setEditingCampaign(null);setCampaignName('');setCampaignProduct('');setCampaignPlatform('Shopee');setCampaignStart('');setCampaignEnd('');setCampaignStatus('planned');setCampaignNotes('');setShowCampaignForm(true)}}><Plus size={17}/> Nova campanha</button></div>
     <div className="report-kpis"><div className="report-kpi"><small>Total de campanhas</small><strong>{campaigns.length}</strong><span>Campanhas cadastradas</span></div><div className="report-kpi"><small>Planejadas</small><strong>{campaigns.filter(c=>c.status==='planned').length}</strong><span>Aguardando início</span></div><div className="report-kpi"><small>Em andamento</small><strong>{campaigns.filter(c=>c.status==='active').length}</strong><span>Divulgações ativas</span></div><div className="report-kpi"><small>Concluídas</small><strong>{campaigns.filter(c=>c.status==='completed').length}</strong><span>Campanhas finalizadas</span></div></div>
     <div className="panel campaign-panel"><div className="panel-head"><div><h3>Planejamento de campanhas</h3><p>Edite, acompanhe ou remova suas campanhas</p></div><CalendarDays size={17} className="muted"/></div>
-    {campaignsLoading?<div className="report-empty">Carregando campanhas...</div>:campaigns.length===0?<div className="report-empty"><div className="chart-art"><CalendarDays size={25}/></div><b>Suas campanhas começam aqui</b><p>Crie sua primeira campanha para organizar a divulgação dos seus produtos.</p></div>:<div className="campaign-list">{campaigns.map(campaign=>{const product=products.find(p=>p.id===campaign.product_id);return <div className="campaign-row" key={campaign.id}><div className="campaign-main"><div className="campaign-icon"><CalendarDays size={18}/></div><div><b>{campaign.name}</b><small>{product?product.name+' · ':''}{campaign.platform}</small><small>{campaign.start_date?new Date(campaign.start_date+'T00:00:00').toLocaleDateString('pt-BR'):'Sem data inicial'}{campaign.end_date?' até '+new Date(campaign.end_date+'T00:00:00').toLocaleDateString('pt-BR'):''}</small></div></div><span className={'campaign-status '+campaign.status}>{campaign.status==='planned'?'Planejada':campaign.status==='active'?'Em andamento':'Concluída'}</span><div className="action-buttons"><button className="secondary-btn" onClick={()=>openCampaignEdit(campaign)}><Pencil size={14}/> Editar</button><button className="primary-btn" onClick={()=>shareCampaignWhatsApp(campaign)}><Send size={14}/> Compartilhar em grupos</button><button className="secondary-btn" onClick={()=>prepareCampaignStatus(campaign)}><Copy size={14}/> Preparar Status</button><button className="secondary-btn" onClick={()=>deleteCampaign(campaign)}><Trash2 size={14}/> Excluir</button></div>{campaign.notes&&<p className="campaign-notes">{campaign.notes}</p>}</div>})}</div>}</div>
+    {campaignsLoading?<div className="report-empty">Carregando campanhas...</div>:campaigns.length===0?<div className="report-empty"><div className="chart-art"><CalendarDays size={25}/></div><b>Suas campanhas começam aqui</b><p>Crie sua primeira campanha para organizar a divulgação dos seus produtos.</p></div>:<div className="campaign-list">{campaigns.map(campaign=>{const product=products.find(p=>p.id===campaign.product_id);return <div className="campaign-row" key={campaign.id}><div className="campaign-main"><div className="campaign-icon"><CalendarDays size={18}/></div><div><b>{campaign.name}</b><small>{product?product.name+' · ':''}{campaign.platform}</small><small>{campaign.start_date?new Date(campaign.start_date+'T00:00:00').toLocaleDateString('pt-BR'):'Sem data inicial'}{campaign.end_date?' até '+new Date(campaign.end_date+'T00:00:00').toLocaleDateString('pt-BR'):''}</small></div></div><span className={'campaign-status '+campaign.status}>{campaign.status==='planned'?'Planejada':campaign.status==='active'?'Em andamento':'Concluída'}</span><div className="action-buttons"><button className="secondary-btn" onClick={()=>openCampaignEdit(campaign)}><Pencil size={14}/> Editar</button><button className="primary-btn" onClick={()=>shareCampaignWhatsApp(campaign)}><Send size={14}/> Compartilhar em grupos</button><label className="secondary-btn" style={{display:'inline-flex',alignItems:'center',gap:6,cursor:'pointer'}}><input type="file" accept="image/*" style={{display:'none'}} onChange={e=>{saveCampaignImage(campaign,e.target.files?.[0]);e.currentTarget.value=''}}/><Plus size={14}/>{campaignImages[campaign.id]?'Trocar imagem':'Adicionar imagem'}</label><button className="secondary-btn" onClick={()=>prepareCampaignStatus(campaign)}><Send size={14}/> Compartilhar no Status</button><button className="secondary-btn" onClick={()=>deleteCampaign(campaign)}><Trash2 size={14}/> Excluir</button></div>{campaignImages[campaign.id]&&<div style={{marginTop:10,display:'flex',alignItems:'center',gap:10}}><img src={campaignImages[campaign.id]} alt="Arte da campanha" style={{width:76,height:76,objectFit:'cover',borderRadius:10}}/><small>Imagem pronta para compartilhar no Status</small><button className="text-btn" onClick={()=>{const next={...campaignImages};delete next[campaign.id];localStorage.setItem('lyne_campaign_images',JSON.stringify(next));setCampaignImages(next)}}>Remover imagem</button></div>}{campaign.notes&&<p className="campaign-notes">{campaign.notes}</p>}</div>})}</div>}</div>
     {showCampaignForm&&<div className="modal-backdrop"><div className="modal"><div className="modal-head"><div><h3>{editingCampaign?'Editar campanha':'Nova campanha'}</h3><p>Defina os detalhes da sua divulgação</p></div><button className="icon-btn" onClick={resetCampaignForm}><X/></button></div><label>Nome da campanha</label><input className="field" value={campaignName} onChange={e=>setCampaignName(e.target.value)} placeholder="Ex.: Ofertas de fim de mês"/><label>Produto relacionado (opcional)</label><select className="field" value={campaignProduct} onChange={e=>{const id=e.target.value;setCampaignProduct(id);const product=products.find(p=>p.id===id);if(product){setCampaignPlatform(product.platform==='Shopee'?'Shopee':product.platform==='Infoproduto'?'Infoproduto':'Outra');if(!campaignName.trim())setCampaignName('Divulgação: '+product.name);if(!campaignNotes.trim())setCampaignNotes('Produto: '+product.name+(product.affiliateUrl?'\nLink de afiliado: '+product.affiliateUrl:''))}}}><option value="">Nenhum produto específico</option>{products.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select><label>Plataforma</label><select className="field" value={campaignPlatform} onChange={e=>setCampaignPlatform(e.target.value)}><option>Shopee</option><option>Instagram</option><option>WhatsApp</option><option>Infoproduto</option><option>Outra</option></select><div className="campaign-date-grid"><div><label>Data inicial</label><input className="field" type="date" value={campaignStart} onChange={e=>setCampaignStart(e.target.value)}/></div><div><label>Data final</label><input className="field" type="date" min={campaignStart||undefined} value={campaignEnd} onChange={e=>setCampaignEnd(e.target.value)}/></div></div><label>Status</label><select className="field" value={campaignStatus} onChange={e=>setCampaignStatus(e.target.value as Campaign['status'])}><option value="planned">Planejada</option><option value="active">Em andamento</option><option value="completed">Concluída</option></select><label>Observações (opcional)</label><textarea className="field campaign-textarea" value={campaignNotes} onChange={e=>setCampaignNotes(e.target.value)} placeholder="Anote ideias, canais e detalhes da campanha..."/><div className="modal-actions"><button className="secondary-btn" onClick={resetCampaignForm}>Cancelar</button><button className="primary-btn" onClick={saveCampaign}>Salvar campanha</button></div></div></div>}</>}
     {active==='Automações'&&<><div className="welcome-row"><div><div className="eyebrow">REGRAS E ROTINAS DO SEU NEGÓCIO</div><h1>Suas automações <span>✦</span></h1><p className="subheading">Organize ações, lembretes e conteúdos para suas divulgações.</p></div><button className="primary-btn" onClick={()=>{resetAutomationForm();setShowAutomationForm(true)}}><Plus size={17}/> Nova automação</button></div>
     <div className="report-note"><Zap size={17}/><span><b>Central de automações.</b> Aqui você cadastra, organiza e ativa suas regras. A execução automática de publicações e mensagens será habilitada em uma próxima etapa, após conectar os serviços necessários.</span></div>
