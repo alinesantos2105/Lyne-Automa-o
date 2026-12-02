@@ -385,8 +385,34 @@ export default function App(){
     setActive('Fila de ofertas')
   }
   const buildOfferMessage=(product:Product)=>['✨ OLHA ESSE ACHADINHO! ✨','',''+product.name,...(product.price!=='—'?['💰 '+product.price]:[]),'','🛍️ Confira os detalhes e aproveite: '+(product.affiliateUrl||'Adicione o link de afiliado no cadastro do produto.'),'','💜 Promos da Lyne','','*Preço e disponibilidade podem mudar. Confira no anúncio.*'].join('\n')
-  const generateOfferQueue=()=>{const eligible=products.filter(p=>p.status==='Ativo'&&p.affiliateUrl);if(!eligible.length){alert('Cadastre produtos ativos com link de afiliado para montar sua fila.');return}const [hours,minutes]=queueStartTime.split(':').map(Number);const now=new Date();const next=eligible.map((product,index)=>{const date=new Date();date.setDate(now.getDate()+Math.floor(index/3));date.setHours(hours,minutes+((index%3)*120),0,0);if(date<now)date.setDate(date.getDate()+1);return {id:product.id+'-'+Date.now()+'-'+index,productId:product.id,productName:product.name,channel:queueChannel,scheduledAt:date.toISOString(),message:buildOfferMessage(product),status:'pending' as const}});persistOfferQueue([...offerQueue,...next]);alert(next.length+' ofertas adicionadas à fila!')}
-  const markQueueShared=(item:OfferQueueItem)=>persistOfferQueue(offerQueue.map(entry=>entry.id===item.id?{...entry,status:'shared'}:entry))
+  const generateOfferQueue=()=>{
+    const now=new Date()
+    const cooldown=24*60*60*1000
+    const eligible=products.filter(product=>{
+      if(product.status!=='Ativo'||!product.affiliateUrl)return false
+      if(offerQueue.some(item=>item.productId===product.id&&item.status==='pending'))return false
+      const historyTimes=publishedHistory.filter(item=>item.product===product.name).map(item=>new Date(item.publishedAt).getTime())
+      const sharedTimes=offerQueue.filter(item=>item.productId===product.id&&item.status==='shared').map(item=>new Date(item.scheduledAt).getTime())
+      const lastPromotion=Math.max(0,...historyTimes,...sharedTimes)
+      return now.getTime()-lastPromotion>=cooldown
+    }).sort((a,b)=>{
+      const lastA=Math.max(0,...publishedHistory.filter(item=>item.product===a.name).map(item=>new Date(item.publishedAt).getTime()),...offerQueue.filter(item=>item.productId===a.id&&item.status==='shared').map(item=>new Date(item.scheduledAt).getTime()))
+      const lastB=Math.max(0,...publishedHistory.filter(item=>item.product===b.name).map(item=>new Date(item.publishedAt).getTime()),...offerQueue.filter(item=>item.productId===b.id&&item.status==='shared').map(item=>new Date(item.scheduledAt).getTime()))
+      return lastA-lastB
+    })
+    if(!eligible.length){alert('Todos os produtos ativos já estão na fila ou foram divulgados nas últimas 24 horas. A Lyne evitará repetir essas ofertas.');return}
+    const [hours,minutes]=queueStartTime.split(':').map(Number)
+    const next=eligible.map((product,index)=>{
+      const date=new Date()
+      date.setDate(now.getDate()+Math.floor(index/3))
+      date.setHours(hours,minutes+((index%3)*120),0,0)
+      if(date<now)date.setDate(date.getDate()+1)
+      return {id:product.id+'-'+Date.now()+'-'+index,productId:product.id,productName:product.name,channel:queueChannel,scheduledAt:date.toISOString(),message:buildOfferMessage(product),status:'pending' as const}
+    })
+    persistOfferQueue([...offerQueue,...next])
+    alert(next.length+' ofertas adicionadas à fila! A Lyne priorizou produtos menos divulgados e evitou repetições nas últimas 24 horas.')
+  }
+  const markQueueShared=(item:OfferQueueItem)=>persistOfferQueue(offerQueue.map(entry=>entry.id===item.id?{...entry,status:'shared',scheduledAt:new Date().toISOString()}:entry))
   const removeQueueItem=(id:string)=>persistOfferQueue(offerQueue.filter(item=>item.id!==id))
   const markPlannerPublished=(key:string)=>{const day=plannerDays.find(item=>item.dateKey===key);if(!day?.product)return;const saved=savedContents.find(item=>String(item.id)===selectedPlannerSavedContent[key]);const record:PublishedRecord={dateKey:key,product:day.product.name,channel:day.channel,format:day.format,publishedAt:new Date().toISOString(),text:saved?.text||''};setPublishedHistory(current=>{const next=[record,...current.filter(item=>item.dateKey!==key)];try{localStorage.setItem('lyne-published-history-v1',JSON.stringify(next))}catch{}return next});setPlannerDayStatus(key,'published')}
   const openPlannerCreator=(product:Product,format:string)=>{
