@@ -502,7 +502,14 @@ export default function App(){
   }
   const prepareCampaignStatus=async(campaign:Campaign)=>{
     const product=products.find(item=>item.id===campaign.product_id)
-    const message=['✨ '+campaign.name,product?'🛍️ '+product.name:'',product?.price&&product.price!=='—'?'💰 '+product.price:'',product?.affiliateUrl?'Garanta a sua pelo link: '+product.affiliateUrl:'Confira essa oportunidade! 💜'].filter(Boolean).join('\\n')
+    const message=[
+      '✨ '+campaign.name.toLocaleUpperCase('pt-BR'),
+      product?'🛍️ '+product.name:'',
+      product?.price&&product.price!=='—'?'💰 '+product.price:'',
+      product?.affiliateUrl?'👇 Confira a oferta aqui:\\n'+product.affiliateUrl:'Confira essa oportunidade! 💜',
+      '',
+      '💜 Promos da Lyne'
+    ].filter(Boolean).join('\\n')
     const imageData=campaignImages[campaign.id]
     if(imageData){
       try{
