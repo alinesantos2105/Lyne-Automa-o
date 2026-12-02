@@ -615,7 +615,7 @@ export default function App(){
     if(!automationName.trim()||!supabase)return
     const {data:userData}=await supabase.auth.getUser()
     if(!userData.user)return
-    const payload={user_id:userData.user.id,name:automationName.trim(),product_id:automationProduct||null,platform:automationPlatform,scheduled_for:automationDate?new Date(automationDate).toISOString():null,status:automationStatus,message:encodeAutomationMessage(automationAction,automationMessage.trim())}
+    const payload={user_id:userData.user.id,name:automationName.trim(),action_type:automationAction,product_id:automationProduct||null,platform:automationPlatform,scheduled_for:automationDate?new Date(automationDate).toISOString():null,status:automationStatus,message:encodeAutomationMessage(automationAction,automationMessage.trim())}
     if(editingAutomation){
       const {data,error}=await supabase.from('automations').update(payload).eq('id',editingAutomation.id).eq('user_id',userData.user.id).select('id,name,product_id,platform,scheduled_for,status,message').single()
       if(error){alert('Não foi possível atualizar a automação: '+error.message);return}
