@@ -274,9 +274,16 @@ export default function App(){
   },[products])
   const dashboardWeek = useMemo(()=>{
     const today=new Date();today.setHours(0,0,0,0);
-    const buckets=Array.from({length:7},(_,index)=>{const date=new Date(today);date.setDate(today.getDate()-6+index);return {key:[date.getFullYear(),date.getMonth(),date.getDate()].join('-'),label:date.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''),sales:0,commission:0}});
-    sales.filter(item=>item.commission_status!=='cancelled').forEach(item=>{const date=new Date(item.sale_date+'T00:00:00');const bucket=buckets.find(entry=>entry.key===[date.getFullYear(),date.getMonth(),date.getDate()].join('-'));if(bucket){bucket.sales+=Number(item.sale_amount||0);bucket.commission+=Number(item.commission_amount||0)}});
-    return {buckets,maxValue:Math.max(1,...buckets.flatMap(item=>[item.sales,item.commission])),totalSales:buckets.reduce((sum,item)=>sum+item.sales,0),totalCommission:buckets.reduce((sum,item)=>sum+item.commission,0),count:sales.filter(item=>item.commission_status!=='cancelled'&&buckets.some(bucket=>bucket.key===item.sale_date.split('-').map((part,index)=>index===1?String(Number(part)-1):String(Number(part))).join('-'))).length};
+    const dateKey=(date:Date)=>[date.getFullYear(),date.getMonth(),date.getDate()].join('-');
+    const buckets=Array.from({length:7},(_,index)=>{const date=new Date(today);date.setDate(today.getDate()-6+index);return {key:dateKey(date),label:date.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.',''),sales:0,commission:0}});
+    let count=0;
+    sales.filter(item=>item.commission_status!=='cancelled').forEach(item=>{
+      const date=new Date(item.sale_date+'T00:00:00');
+      if(Number.isNaN(date.getTime()))return;
+      const bucket=buckets.find(entry=>entry.key===dateKey(date));
+      if(bucket){bucket.sales+=Number(item.sale_amount||0);bucket.commission+=Number(item.commission_amount||0);count++}
+    });
+    return {buckets,maxValue:Math.max(1,...buckets.flatMap(item=>[item.sales,item.commission])),totalSales:buckets.reduce((sum,item)=>sum+item.sales,0),totalCommission:buckets.reduce((sum,item)=>sum+item.commission,0),count};
   },[sales]);
   const salesAnalytics = useMemo(()=>{
     const today=new Date();today.setHours(0,0,0,0)
