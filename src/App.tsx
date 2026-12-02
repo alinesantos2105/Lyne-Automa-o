@@ -123,8 +123,8 @@ export default function App(){
   const [campaignEnd,setCampaignEnd] = useState('')
   const [campaignStatus,setCampaignStatus] = useState<'planned'|'active'|'completed'>('planned')
   const [campaignNotes,setCampaignNotes] = useState('')
-  type Automation = {id:string;name:string;action_type:'prepare_post'|'send_reminder'|'share_link';product_id:string|null;platform:string;scheduled_for:string|null;status:'draft'|'active'|'paused';message:string|null}
-  type AutomationRun = {id:string;automation_id:string;started_at:string;status:'processing'|'success'|'failed'|'needs_action';action_type:string;result_message:string|null;error_message:string|null;attempt:number}
+  type Automation = {id:string;name:string;action_type:'prepare_post'|'send_reminder'|'share_link';product_id:string|null;platform:string;scheduled_for:string|null;status:'draft'|'active'|'paused';message:string|null;last_run_status?:string|null}
+  type AutomationRun = {id:string;automation_id:string;scheduled_for:string|null;started_at:string;status:'processing'|'success'|'failed'|'needs_action';action_type:string;result_message:string|null;error_message:string|null;attempt:number}
   const [automationRuns,setAutomationRuns] = useState<AutomationRun[]>([])
   const [automationRunsLoading,setAutomationRunsLoading] = useState(false)
   const [automationRunFilter,setAutomationRunFilter] = useState<'all'|'success'|'failed'|'needs_action'|'processing'>('all')
@@ -172,7 +172,7 @@ export default function App(){
     async function loadAutomations(){
       if(!supabase)return
       setAutomationsLoading(true)
-      const {data,error}=await supabase.from('automations').select('id,name,product_id,platform,scheduled_for,status,message').order('created_at',{ascending:false})
+      const {data,error}=await supabase.from('automations').select('id,name,product_id,platform,scheduled_for,status,message,last_run_status').order('created_at',{ascending:false})
       if(error) console.error('Erro ao carregar automações:',error.message)
       if(alive&&data)setAutomations(data.map(normalizeAutomation))
       if(alive)setAutomationsLoading(false)
@@ -184,7 +184,7 @@ export default function App(){
     if(active!=='Automações'||!supabase)return
     let alive=true
     setAutomationRunsLoading(true)
-    supabase.from('automation_runs').select('id,automation_id,started_at,status,action_type,result_message,error_message,attempt').order('started_at',{ascending:false}).limit(20).then(({data,error})=>{
+    supabase.from('automation_runs').select('id,automation_id,scheduled_for,started_at,status,action_type,result_message,error_message,attempt').order('started_at',{ascending:false}).limit(20).then(({data,error})=>{
       if(!alive)return
       if(error){console.error('Erro ao carregar histórico de automações:',error.message);setAutomationRuns([])}
       else setAutomationRuns((data||[]) as AutomationRun[])
@@ -637,6 +637,24 @@ export default function App(){
     if(error){alert('Não foi possível excluir a automação: '+error.message);return}
     setAutomations(current=>current.filter(a=>a.id!==item.id))
   }
+  const retryAutomationRun=async(run:AutomationRun)=>{
+    if(!supabase)return
+    const automation=automations.find(item=>item.id===run.automation_id)
+    if(!automation||automation.last_run_status!=='failed'||!run.scheduled_for||!automation.scheduled_for||new Date(automation.scheduled_for).getTime()!==new Date(run.scheduled_for).getTime()){
+      alert('Esta falha não é mais a execução atual da automação. Atualize o histórico antes de tentar novamente.')
+      return
+    }
+    if(!window.confirm('Deseja agendar uma nova tentativa para daqui a 1 minuto?'))return
+    const {data:userData}=await supabase.auth.getUser()
+    if(!userData.user){alert('Entre novamente na Lyne para tentar outra vez.');return}
+    const nextSchedule=new Date(Date.now()+60*1000).toISOString()
+    const {data,error}=await supabase.from('automations').update({status:'active',scheduled_for:nextSchedule,notification_sent_at:null,retry_count:0,last_run_status:null,last_run_message:'Nova tentativa agendada manualmente.'}).eq('id',run.automation_id).eq('user_id',userData.user.id).select('id').single()
+    if(error||!data){alert('Não foi possível agendar a nova tentativa: '+(error?.message||'automação não encontrada.'));return}
+    setAutomations(current=>current.map(item=>item.id===run.automation_id?{...item,status:'active',scheduled_for:nextSchedule,last_run_status:null}:item))
+    const {data:runs,error:runError}=await supabase.from('automation_runs').select('id,automation_id,scheduled_for,started_at,status,action_type,result_message,error_message,attempt').order('started_at',{ascending:false}).limit(50)
+    if(!runError)setAutomationRuns((runs||[]) as AutomationRun[])
+    alert('Nova tentativa agendada para daqui a 1 minuto. Acompanhe o resultado no histórico.')
+  }
   const toggleAutomation=async(item:Automation)=>{
     if(!supabase)return
     const nextStatus=item.status==='active'?'paused':'active'
@@ -824,7 +842,7 @@ export default function App(){
       <div className="panel-head"><div><h3>Histórico de execuções</h3><p>Últimas atividades processadas pelo motor da Lyne</p></div><div className="action-buttons"><button className="secondary-btn" onClick={async()=>{if(!supabase)return;setAutomationRunsLoading(true);const {data,error}=await supabase.from('automation_runs').select('id,automation_id,started_at,status,action_type,result_message,error_message,attempt').order('started_at',{ascending:false}).limit(50);if(error)alert('Não foi possível atualizar o histórico: '+error.message);else setAutomationRuns((data||[]) as AutomationRun[]);setAutomationRunsLoading(false)}} disabled={automationRunsLoading}><Clock3 size={14}/> Atualizar</button></div></div>
       <div className="report-kpis"><div className="report-kpi"><small>Concluídas</small><strong>{automationRuns.filter(run=>run.status==='success').length}</strong><span>Execuções bem-sucedidas</span></div><div className="report-kpi"><small>Falhas</small><strong>{automationRuns.filter(run=>run.status==='failed').length}</strong><span>Precisam de atenção</span></div><div className="report-kpi"><small>Ação necessária</small><strong>{automationRuns.filter(run=>run.status==='needs_action').length}</strong><span>Aguardando integração</span></div></div>
       <div className="toolbar"><b>Execuções recentes</b><select className="field" value={automationRunFilter} onChange={e=>setAutomationRunFilter(e.target.value as typeof automationRunFilter)}><option value="all">Todos os resultados</option><option value="success">Concluídas</option><option value="failed">Falhas</option><option value="needs_action">Ação necessária</option><option value="processing">Processando</option></select><span className="muted small">{automationRuns.filter(run=>automationRunFilter==='all'||run.status===automationRunFilter).length} registros</span></div>
-      {automationRunsLoading?<div className="report-empty">Carregando histórico...</div>:automationRuns.length===0?<div className="report-empty">As execuções aparecerão aqui quando o motor processar seus primeiros agendamentos.</div>:automationRuns.filter(run=>automationRunFilter==='all'||run.status===automationRunFilter).length===0?<div className="report-empty">Nenhuma execução encontrada neste filtro.</div>:<div className="campaign-list">{automationRuns.filter(run=>automationRunFilter==='all'||run.status===automationRunFilter).map(run=>{const automation=automations.find(item=>item.id===run.automation_id);return <div className="campaign-row automation-run-row" key={run.id}><div className="campaign-main"><div className="campaign-icon"><Workflow size={17}/></div><div><b>{automation?.name||"Automação"}</b><small>{new Date(run.started_at).toLocaleString("pt-BR")} · Tentativa {run.attempt} · {run.action_type==='send_reminder'?'Lembrete':run.action_type==='share_link'?'Compartilhar link':'Preparar conteúdo'}</small><small>{run.error_message||run.result_message||"Execução em andamento"}</small></div></div><span className={"campaign-status "+(run.status==="success"?"active":run.status==="failed"?"completed":"planned")}>{run.status==="success"?"Concluída":run.status==="failed"?"Falhou":run.status==="processing"?"Processando":"Ação necessária"}</span></div>})}</div>}
+      {automationRunsLoading?<div className="report-empty">Carregando histórico...</div>:automationRuns.length===0?<div className="report-empty">As execuções aparecerão aqui quando o motor processar seus primeiros agendamentos.</div>:automationRuns.filter(run=>automationRunFilter==='all'||run.status===automationRunFilter).length===0?<div className="report-empty">Nenhuma execução encontrada neste filtro.</div>:<div className="campaign-list">{automationRuns.filter(run=>automationRunFilter==='all'||run.status===automationRunFilter).map(run=>{const automation=automations.find(item=>item.id===run.automation_id);return <div className="campaign-row automation-run-row" key={run.id}><div className="campaign-main"><div className="campaign-icon"><Workflow size={17}/></div><div><b>{automation?.name||"Automação"}</b><small>{new Date(run.started_at).toLocaleString("pt-BR")} · Tentativa {run.attempt} · {run.action_type==='send_reminder'?'Lembrete':run.action_type==='share_link'?'Compartilhar link':'Preparar conteúdo'}</small><small>{run.error_message||run.result_message||"Execução em andamento"}</small></div></div><div className="action-buttons"><span className={"campaign-status "+(run.status==="success"?"active":run.status==="failed"?"completed":"planned")}>{run.status==="success"?"Concluída":run.status==="failed"?"Falhou":run.status==="processing"?"Processando":"Ação necessária"}</span>{run.status==="failed"&&automation?.last_run_status==="failed"&&automation.scheduled_for&&run.scheduled_for&&new Date(automation.scheduled_for).getTime()===new Date(run.scheduled_for).getTime()&&<button className="secondary-btn" onClick={()=>retryAutomationRun(run)}>Tentar novamente</button>}</div></div>})}</div>}
     </div>
     <div className="panel campaign-panel"><div className="panel-head"><div><h3>Regras cadastradas</h3><p>Gerencie suas rotinas de divulgação</p></div><Workflow size={17} className="muted"/></div>
     {automationsLoading?<div className="report-empty">Carregando automações...</div>:automations.length===0?<div className="report-empty"><div className="chart-art"><Workflow size={25}/></div><b>Vamos criar sua primeira automação?</b><p>Cadastre uma rotina para preparar conteúdos, lembrar você de divulgar ou compartilhar um link.</p></div>:<div className="campaign-list">{automations.map(item=>{const product=products.find(p=>p.id===item.product_id);return <div className="campaign-row automation-row" key={item.id}><div className="campaign-main"><div className="campaign-icon"><Workflow size={18}/></div><div><b>{item.name}</b><small>{item.action_type==='prepare_post'?'Preparar conteúdo':item.action_type==='send_reminder'?'Lembrete de divulgação':'Compartilhar link'} · {item.platform}{product?' · '+product.name:''}</small><small>{item.scheduled_for?'Agendada para '+new Date(item.scheduled_for).toLocaleString('pt-BR'):'Sem data definida'}</small></div></div><span className={'campaign-status '+(item.status==='active'?'active':item.status==='paused'?'completed':'planned')}>{item.status==='active'?'Ativa':item.status==='paused'?'Pausada':'Rascunho'}</span><div className="action-buttons"><button className="secondary-btn" onClick={()=>toggleAutomation(item)}>{item.status==='active'?'Pausar':'Ativar'}</button><button className="secondary-btn" onClick={()=>openAutomationEdit(item)}><Pencil size={14}/> Editar</button><button className="secondary-btn" onClick={()=>deleteAutomation(item)}><Trash2 size={14}/> Excluir</button></div>{item.message&&<p className="campaign-notes">{item.message}</p>}</div>})}</div>}</div>
