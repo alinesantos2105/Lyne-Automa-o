@@ -161,3 +161,10 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webki
 .monthly-performance-advice>b{font-size:12px;color:#d7b5ff}
 .monthly-performance-advice span>b{color:#eee0ff}
 @media(max-width:600px){.monthly-performance-panel{padding:16px}.monthly-performance-grid{grid-template-columns:1fr;gap:8px}.monthly-performance-grid>div{padding:12px}.monthly-performance-grid strong{font-size:17px}}
+
+.dashboard-week-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:4px 0 16px}
+.dashboard-week-summary>div{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:rgba(255,255,255,.025)}
+.dashboard-week-summary small{color:var(--muted);font-size:11px}
+.dashboard-week-summary b{font-size:17px;color:var(--text)}
+.dashboard-activity-list .campaign-row{padding:12px 0}
+@media(max-width:600px){.dashboard-week-summary b{font-size:15px}}
