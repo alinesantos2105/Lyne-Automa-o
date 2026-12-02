@@ -455,16 +455,15 @@ export default function App(){
   }
   const buildCampaignMessage=(campaign:Campaign)=>{
     const product=products.find(item=>item.id===campaign.product_id)
-    const dateLine=campaign.start_date?'Período: '+new Date(campaign.start_date+'T00:00:00').toLocaleDateString('pt-BR')+(campaign.end_date?' a '+new Date(campaign.end_date+'T00:00:00').toLocaleDateString('pt-BR'):''):''
+    const dateLine=campaign.start_date?'📅 Válida de '+new Date(campaign.start_date+'T00:00:00').toLocaleDateString('pt-BR')+(campaign.end_date?' até '+new Date(campaign.end_date+'T00:00:00').toLocaleDateString('pt-BR'):''):''
     return [
       '✨ *'+campaign.name+'*',
       product?'🛍️ '+product.name:'',
       product?.price&&product.price!=='—'?'💰 '+product.price:'',
-      product?.affiliateUrl?'🔗 Confira aqui: '+product.affiliateUrl:'',
+      product?.affiliateUrl?'👇 Confira a oferta: '+product.affiliateUrl:'',
       dateLine,
-      campaign.notes||'',
       '',
-      'Aproveite e confira! 💜'
+      '💜 Promos da Lyne'
     ].filter(Boolean).join('\n')
   }
   const shareCampaignWhatsApp=(campaign:Campaign)=>{
