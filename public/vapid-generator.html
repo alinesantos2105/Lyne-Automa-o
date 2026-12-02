@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gerador VAPID — Lyne Automação</title>
+<style>
+body{font:16px system-ui;background:#11111a;color:#f4f1ff;max-width:720px;margin:32px auto;padding:20px}
+h1{color:#c4a5ff}p{line-height:1.5;color:#d5d0e2}.box{background:#211d2e;border:1px solid #51416d;border-radius:12px;padding:16px;margin:16px 0;overflow-wrap:anywhere}
+button{background:#8054d8;color:white;border:0;border-radius:8px;padding:12px 16px;font-weight:600;margin:8px 8px 8px 0}
+small{color:#bcb3cc}.key{font-family:monospace;font-size:13px;user-select:all}
+</style>
+</head>
+<body>
+<h1>Gerador de chaves VAPID</h1>
+<p>As chaves são geradas somente neste navegador. Esta página não envia nem salva as chaves em nenhum servidor.</p>
+<button id="generate">Gerar novo par de chaves</button>
+<p id="status" role="status">Toque no botão para gerar as chaves.</p>
+<section id="output" hidden>
+<h2>Chave pública — 87 caracteres</h2>
+<div class="box key" id="pub"></div>
+<button data-copy="pub">Copiar chave pública</button>
+<h2>Chave privada</h2>
+<div class="box key" id="priv"></div>
+<button data-copy="priv">Copiar chave privada</button>
+<p><small>Não compartilhe a chave privada. Use o par junto: não misture chaves antigas e novas.</small></p>
+</section>
+<script>
+const toB64Url = bytes => {
+  let binary = "";
+  for (const b of new Uint8Array(bytes)) binary += String.fromCharCode(b);
+  return btoa(binary).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+};
+document.getElementById("generate").addEventListener("click", async () => {
+  const status = document.getElementById("status");
+  const output = document.getElementById("output");
+  status.textContent = "Gerando...";
+  output.hidden = true;
+  try {
+    const pair = await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+    const publicRaw = await crypto.subtle.exportKey("raw",pair.publicKey);
+    const privateJwk = await crypto.subtle.exportKey("jwk",pair.privateKey);
+    const publicKey = toB64Url(publicRaw);
+    const privateKey = privateJwk.d;
+    if (publicRaw.byteLength !== 65 || publicKey.length !== 87 || !privateKey) throw new Error("Tamanho inesperado das chaves.");
+    document.getElementById("pub").textContent = publicKey;
+    document.getElementById("priv").textContent = privateKey;
+    output.hidden = false;
+    status.textContent = "Par gerado com sucesso. Copie cada chave para o campo correspondente.";
+  } catch (e) {
+    status.textContent = "Não foi possível gerar as chaves neste navegador: " + e.message;
+  }
+});
+document.querySelectorAll("[data-copy]").forEach(button => button.addEventListener("click", async () => {
+  const value = document.getElementById(button.dataset.copy).textContent;
+  try { await navigator.clipboard.writeText(value); button.textContent = "Copiado!"; }
+  catch { button.textContent = "Selecione e copie o texto acima"; }
+}));
+</script>
+</body>
+</html>
