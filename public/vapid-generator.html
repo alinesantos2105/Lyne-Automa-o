@@ -37,16 +37,16 @@ document.getElementById("generate").addEventListener("click", async () => {
   status.textContent = "Gerando...";
   output.hidden = true;
   try {
-    const pair = await crypto.subtle.generateKey({name:"ECDH",namedCurve:"P-256"},true,["deriveBits"]);
+    const pair = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
     const publicRaw = await crypto.subtle.exportKey("raw",pair.publicKey);
     const privateJwk = await crypto.subtle.exportKey("jwk",pair.privateKey);
     const publicKey = toB64Url(publicRaw);
     const privateKey = privateJwk.d;
-    if (publicRaw.byteLength !== 65 || publicKey.length !== 87 || !privateKey) throw new Error("Tamanho inesperado das chaves.");
+    if (publicRaw.byteLength !== 65 || publicKey.length !== 87 || !privateKey || privateKey.length !== 43) throw new Error("Tamanho inesperado das chaves.");
     document.getElementById("pub").textContent = publicKey;
     document.getElementById("priv").textContent = privateKey;
     output.hidden = false;
-    status.textContent = "Par gerado com sucesso. Copie cada chave para o campo correspondente.";
+    status.textContent = "Par ECDSA P-256 gerado com sucesso. Copie cada chave para o campo correspondente.";
   } catch (e) {
     status.textContent = "Não foi possível gerar as chaves neste navegador: " + e.message;
   }
