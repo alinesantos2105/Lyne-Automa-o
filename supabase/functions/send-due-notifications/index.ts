@@ -21,54 +21,70 @@ Deno.serve(async (request) => {
     stage = 'verificar chaves VAPID'
     const publicKey = Deno.env.get('VAPID_PUBLIC_KEY')
     const privateKey = Deno.env.get('VAPID_PRIVATE_KEY')
-    if (!publicKey || !privateKey) {
-      throw new Error('As chaves VAPID não estão configuradas nos Secrets da Edge Function.')
-    }
-
-    stage = 'configurar VAPID'
+    if (!publicKey || !privateKey) throw new Error('As chaves VAPID não estão configuradas nos Secrets da Edge Function.')
     webpush.setVapidDetails('mailto:suporte@lyne.app', publicKey, privateKey)
 
     stage = 'conectar ao Supabase'
     const supabaseUrl = Deno.env.get('SUPABASE_URL')
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-    if (!supabaseUrl || !serviceRoleKey) {
-      throw new Error('Variáveis internas de conexão do Supabase não estão disponíveis.')
-    }
+    if (!supabaseUrl || !serviceRoleKey) throw new Error('Variáveis internas de conexão do Supabase não estão disponíveis.')
     const admin = createClient(supabaseUrl, serviceRoleKey)
 
     stage = 'buscar automações vencidas'
     const now = new Date().toISOString()
     const { data: due, error } = await admin
       .from('automations')
-      .select('id,user_id,name,message,scheduled_for')
+      .select('id,user_id,name,message,scheduled_for,action_type')
       .eq('status', 'active')
       .is('notification_sent_at', null)
       .not('scheduled_for', 'is', null)
       .lte('scheduled_for', now)
       .limit(100)
-
     if (error) throw new Error(`Erro na tabela automations: ${error.message}`)
 
     let sent = 0
-    const pushErrors: Array<{ statusCode: number | null; message: string }> = []
+    let skipped = 0
+    const executionErrors: Array<{ automationId: string; message: string }> = []
+
     for (const automation of due || []) {
       stage = 'buscar inscrição de notificação'
       const { data: subscriptions, error: subscriptionError } = await admin
         .from('push_subscriptions')
         .select('id,subscription')
         .eq('user_id', automation.user_id)
-
       if (subscriptionError) throw new Error(`Erro na tabela push_subscriptions: ${subscriptionError.message}`)
-      if (!subscriptions?.length) continue
+      if (!subscriptions?.length) { skipped++; continue }
 
+      const { count } = await admin.from('automation_runs')
+        .select('id', { count: 'exact', head: true })
+        .eq('automation_id', automation.id)
+        .eq('scheduled_for', automation.scheduled_for)
+      const attempt = (count || 0) + 1
+      const { data: run, error: runInsertError } = await admin.from('automation_runs').insert({
+        automation_id: automation.id,
+        user_id: automation.user_id,
+        scheduled_for: automation.scheduled_for,
+        action_type: automation.action_type || 'send_reminder',
+        status: 'processing',
+        attempt,
+      }).select('id').single()
+
+      if (runInsertError) {
+        if (runInsertError.code === '23505') { skipped++; continue }
+        throw new Error(`Não foi possível iniciar a execução: ${runInsertError.message}`)
+      }
+
+      const cleanMessage = (automation.message || '')
+        .replace(/^\[\[lyne_action:(prepare_post|send_reminder|share_link)\]\]\n?/, '')
       const payload = JSON.stringify({
         title: automation.name || 'Lembrete da Lyne',
-        body: (automation.message || '').replace(/^\\[\\[lyne_action:(prepare_post|send_reminder|share_link)\\]\\]\\n?/, '') || 'Está na hora da sua atividade programada.',
+        body: cleanMessage || 'Está na hora da sua atividade programada.',
         tag: 'lyne-automation-' + automation.id,
         url: '/',
       })
 
       let delivered = false
+      const failures: string[] = []
       for (const item of subscriptions) {
         try {
           stage = 'enviar notificação push'
@@ -77,7 +93,7 @@ Deno.serve(async (request) => {
         } catch (error) {
           const statusCode = (error as { statusCode?: number }).statusCode ?? null
           const message = error instanceof Error ? error.message : String(error)
-          pushErrors.push({ statusCode, message })
+          failures.push(message)
           if (statusCode === 404 || statusCode === 410) {
             await admin.from('push_subscriptions').delete().eq('id', item.id)
           } else {
@@ -86,24 +102,46 @@ Deno.serve(async (request) => {
         }
       }
 
+      const finishedAt = new Date().toISOString()
       if (delivered) {
-        stage = 'marcar notificação como enviada'
-        const { error: updateError } = await admin.from('automations')
-          .update({ notification_sent_at: new Date().toISOString() })
-          .eq('id', automation.id)
-          .is('notification_sent_at', null)
-        if (updateError) throw new Error(`Erro ao atualizar automação: ${updateError.message}`)
+        stage = 'finalizar execução'
+        const { error: runUpdateError } = await admin.from('automation_runs').update({
+          status: 'success',
+          finished_at: finishedAt,
+          result_message: 'Notificação enviada ao dispositivo cadastrado.',
+        }).eq('id', run.id)
+        if (runUpdateError) throw runUpdateError
+
+        const { error: automationUpdateError } = await admin.from('automations').update({
+          notification_sent_at: finishedAt,
+          last_run_at: finishedAt,
+          last_run_status: 'success',
+          last_run_message: 'Notificação enviada.',
+          retry_count: 0,
+        }).eq('id', automation.id).is('notification_sent_at', null)
+        if (automationUpdateError) throw automationUpdateError
         sent++
+      } else {
+        const reason = failures.slice(0, 2).join(' | ') || 'Não foi possível entregar a notificação.'
+        await admin.from('automation_runs').update({
+          status: 'failed',
+          finished_at: finishedAt,
+          error_message: reason,
+        }).eq('id', run.id)
+        await admin.from('automations').update({
+          last_run_at: finishedAt,
+          last_run_status: 'failed',
+          last_run_message: reason.slice(0, 500),
+          retry_count: (automation as any).retry_count ? Number((automation as any).retry_count) + 1 : 1,
+        }).eq('id', automation.id)
+        executionErrors.push({ automationId: automation.id, message: reason })
       }
     }
 
-    return Response.json({ checked: due?.length || 0, sent, pushErrors }, { headers: corsHeaders })
+    return Response.json({ checked: due?.length || 0, sent, skipped, errors: executionErrors }, { headers: corsHeaders })
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error)
     console.error(`Falha em ${stage}:`, message)
-    return Response.json(
-      { error: 'Falha na função de notificações.', stage, detail: message },
-      { status: 500, headers: corsHeaders },
-    )
+    return Response.json({ error: 'Falha no motor de automações.', stage, detail: message }, { status: 500, headers: corsHeaders })
   }
 })
