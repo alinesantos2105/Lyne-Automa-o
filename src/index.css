@@ -95,3 +95,23 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webki
 .radar-item-info small{display:block;color:#93869e;font-size:9px;margin-top:4px}
 .radar-item .action-buttons{display:flex;justify-content:flex-end}
 @media(max-width:760px){.radar-item{grid-template-columns:1fr auto;gap:10px}.radar-item-main{grid-column:1/-1}.radar-item .action-buttons{grid-column:1/-1;justify-self:start;justify-content:flex-start}}
+
+/* Desempenho de vendas por período */
+.sales-period-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:4px 0 13px}
+.sales-period-row b,.sales-period-row small{display:block}
+.sales-period-row b{font-size:12px;color:#eee7f2}
+.sales-period-row small{font-size:9px;color:#93869e;margin-top:4px}
+.sales-period-select{width:auto;min-width:155px;padding:9px 11px}
+.sales-chart-panel{margin-bottom:15px}
+.sales-chart-legend{display:flex;gap:17px;flex-wrap:wrap;margin:18px 0 8px;color:#a99db2;font-size:9px}
+.sales-chart-legend span{display:flex;align-items:center;gap:7px}
+.sales-chart-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.sale-legend{background:#a76be0}.commission-legend{background:#65bd8a}
+.sales-chart{height:190px;display:flex;align-items:stretch;gap:5px;padding:12px 2px 0;overflow-x:auto}
+.sales-chart-column{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px}
+.sales-bars{height:155px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;border-bottom:1px solid #382d41;background:repeating-linear-gradient(to top,transparent 0,transparent 37px,#302638 38px,#302638 39px)}
+.sales-bar{width:min(35%,15px);min-height:0;border-radius:4px 4px 0 0;transition:height .25s ease}
+.sale-bar{background:linear-gradient(180deg,#c58aff,#7740a8)}
+.commission-bar{background:linear-gradient(180deg,#8bd9a8,#39845c)}
+.sales-chart-column small{font-size:8px;color:#93869e;white-space:nowrap}
+@media(max-width:760px){.sales-period-row{align-items:flex-start;flex-direction:column}.sales-period-select{width:100%}.sales-chart{gap:3px}.sales-chart-column small{font-size:7px}}
