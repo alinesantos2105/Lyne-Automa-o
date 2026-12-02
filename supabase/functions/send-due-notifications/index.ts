@@ -161,11 +161,14 @@ Deno.serve(async (request) => {
           error_message: reason,
         }).eq('id', run.id)
         await admin.from('automations').update({
+          // Interrompe novas tentativas do cron para este agendamento.
+          // Uma nova tentativa só será iniciada pelo botão "Tentar novamente".
+          notification_sent_at: finishedAt,
           last_run_at: finishedAt,
           last_run_status: 'failed',
           last_run_message: reason.slice(0, 500),
           retry_count: Number(automation.retry_count || 0) + 1,
-        }).eq('id', automation.id)
+        }).eq('id', automation.id).is('notification_sent_at', null)
         executionErrors.push({ automationId: automation.id, message: reason })
       }
     }
