@@ -34,7 +34,7 @@ Deno.serve(async (request) => {
     const now = new Date().toISOString()
     const { data: due, error } = await admin
       .from('automations')
-      .select('id,user_id,name,message,scheduled_for,action_type')
+      .select('id,user_id,name,message,scheduled_for,action_type,retry_count')
       .eq('status', 'active')
       .is('notification_sent_at', null)
       .not('scheduled_for', 'is', null)
@@ -48,6 +48,32 @@ Deno.serve(async (request) => {
 
     for (const automation of due || []) {
       stage = 'buscar inscrição de notificação'
+      if (automation.action_type !== 'send_reminder') {
+        const { data: run, error: runError } = await admin.from('automation_runs').insert({
+          automation_id: automation.id,
+          user_id: automation.user_id,
+          scheduled_for: automation.scheduled_for,
+          action_type: automation.action_type || 'prepare_post',
+          status: 'needs_action',
+          attempt: Number(automation.retry_count || 0) + 1,
+          finished_at: new Date().toISOString(),
+          result_message: 'Agendamento identificado. Esta ação ainda depende da integração oficial da plataforma e de confirmação manual.',
+        }).select('id').single()
+        if (runError && runError.code !== '23505') throw runError
+        if (run) {
+          const finishedAt = new Date().toISOString()
+          await admin.from('automations').update({
+            notification_sent_at: finishedAt,
+            last_run_at: finishedAt,
+            last_run_status: 'needs_action',
+            last_run_message: 'Ação preparada; aguardando integração oficial e confirmação.',
+            retry_count: Number(automation.retry_count || 0) + 1,
+          }).eq('id', automation.id).is('notification_sent_at', null)
+        }
+        skipped++
+        continue
+      }
+
       const { data: subscriptions, error: subscriptionError } = await admin
         .from('push_subscriptions')
         .select('id,subscription')
@@ -132,7 +158,7 @@ Deno.serve(async (request) => {
           last_run_at: finishedAt,
           last_run_status: 'failed',
           last_run_message: reason.slice(0, 500),
-          retry_count: (automation as any).retry_count ? Number((automation as any).retry_count) + 1 : 1,
+          retry_count: Number(automation.retry_count || 0) + 1,
         }).eq('id', automation.id)
         executionErrors.push({ automationId: automation.id, message: reason })
       }
