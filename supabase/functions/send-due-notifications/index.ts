@@ -47,13 +47,19 @@ Deno.serve(async (request) => {
     const executionErrors: Array<{ automationId: string; message: string }> = []
 
     for (const automation of due || []) {
+      stage = 'identificar tipo de ação'
+      // O tipo confiável também é codificado no prefixo da mensagem pelo formulário.
+      // Usamos esse marcador para compatibilidade com registros cujo action_type ficou no default antigo.
+      const actionMarker = (automation.message || '').match(/^\\[\\[lyne_action:(prepare_post|send_reminder|share_link)\\]\\]/)
+      const effectiveAction = actionMarker?.[1] || automation.action_type || 'prepare_post'
+
       stage = 'buscar inscrição de notificação'
-      if (automation.action_type !== 'send_reminder') {
+      if (effectiveAction !== 'send_reminder') {
         const { data: run, error: runError } = await admin.from('automation_runs').insert({
           automation_id: automation.id,
           user_id: automation.user_id,
           scheduled_for: automation.scheduled_for,
-          action_type: automation.action_type || 'prepare_post',
+          action_type: effectiveAction,
           status: 'needs_action',
           attempt: Number(automation.retry_count || 0) + 1,
           finished_at: new Date().toISOString(),
@@ -90,7 +96,7 @@ Deno.serve(async (request) => {
         automation_id: automation.id,
         user_id: automation.user_id,
         scheduled_for: automation.scheduled_for,
-        action_type: automation.action_type || 'send_reminder',
+        action_type: effectiveAction,
         status: 'processing',
         attempt,
       }).select('id').single()
