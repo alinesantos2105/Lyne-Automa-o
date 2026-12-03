@@ -285,7 +285,7 @@ export default function App(){
       if(error)throw error
       if(!data?.connected)throw new Error(data?.error||'A Shopee não retornou ofertas.')
       setShopeeOffers(Array.isArray(data.offers)?data.offers:[])
-      setShopeeSearchMessage(data.offers?.length?data.offers.length+' ofertas encontradas.':'A Shopee não retornou ofertas para esta busca.')
+      setShopeeSearchMessage(data.offers?.length?data.offers.length+' ofertas encontradas.':data.sampleProductNames?.length?'A Shopee ignorou o termo pesquisado. Exemplos retornados: '+data.sampleProductNames.slice(0,3).join(' | '):'A Shopee não retornou ofertas para esta busca.')
     }catch(error){setShopeeSearchMessage(error instanceof Error?error.message:'Não foi possível buscar ofertas na Shopee.')}
     finally{setShopeeSearchBusy(false)}
   }
