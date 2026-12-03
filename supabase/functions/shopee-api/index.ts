@@ -65,17 +65,18 @@ Deno.serve(async (request) => {
     const result = await response.json().catch(() => null)
     if (!response.ok) {
       console.error('Shopee API HTTP error:', response.status)
-      return json({ connected: false, error: 'A Shopee recusou a solicitação. Confira as credenciais e a liberação da API.' }, 502)
+      return json({ connected: false, error: `A Shopee recusou a solicitação (HTTP ${response.status}). Tente novamente em instantes.` })
     }
     if (result?.errors?.length) {
       console.error('Shopee GraphQL error:', JSON.stringify(result.errors))
-      return json({ connected: false, error: 'A Shopee retornou um erro GraphQL. A API respondeu, mas a consulta de teste não foi aceita.' }, 502)
+      const details = result.errors.map((item: any) => String(item?.message || 'Erro GraphQL')).slice(0, 2).join('; ')
+      return json({ connected: false, error: `A Shopee não aceitou esta consulta: ${details}` })
     }
 
     const nodes = result?.data?.productOfferV2?.nodes
     if (!Array.isArray(nodes)) {
       console.error('Unexpected Shopee API response:', JSON.stringify(result).slice(0, 1200))
-      return json({ connected: false, error: 'A resposta da Shopee veio em um formato inesperado.' }, 502)
+      return json({ connected: false, error: 'A resposta da Shopee veio em um formato inesperado. Tente novamente.' })
     }
 
     if (action === 'offers') {
