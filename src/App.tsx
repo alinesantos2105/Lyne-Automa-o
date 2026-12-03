@@ -15,10 +15,10 @@ const nav = [
   {label:'Fila de ofertas',icon:Send},
   {label:'Radar de oportunidades',icon:Search},
   {label:'Automações',icon:Workflow},
-  {label:'Resultados',icon:ChartNoAxesCombined},
-  {label:'Lyne IA',icon:Bot},
   {label:'Shopee',icon:ShoppingBag},
-  {label:'Instagram',icon:Instagram}
+  {label:'Instagram',icon:Instagram},
+  {label:'Resultados',icon:ChartNoAxesCombined},
+  {label:'Lyne IA',icon:Bot}
 ]
 const money = (v:string) => v
 const parseBrazilianNumber = (value:string) => { const normalized=value.trim().replace(/\./g,'').replace(',','.').replace(/[^0-9.]/g,''); const parsed=Number(normalized); return Number.isFinite(parsed)&&parsed>0?parsed:null }
