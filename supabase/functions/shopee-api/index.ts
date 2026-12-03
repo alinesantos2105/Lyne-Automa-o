@@ -46,7 +46,7 @@ Deno.serve(async (request) => {
     const keyword = typeof input?.keyword === 'string' ? input.keyword.trim().slice(0, 80) : ''
     const sortType = input?.sort === 'commission' ? 5 : 2
     const query = action === 'offers'
-      ? `query { productOfferV2(keyword: ${JSON.stringify(keyword)}, listType: 0, sortType: ${sortType}, page: 1, limit: 20) { nodes { itemId productName offerLink imageUrl } } }`
+      ? `query { productOfferV2(keyword: ${JSON.stringify(keyword)}, listType: 0, sortType: ${sortType}, page: 1, limit: 20) { nodes { itemId productName offerLink imageUrl commissionRate } } }`
       : 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
     const payload = JSON.stringify({ query })
     const timestamp = Math.floor(Date.now() / 1000).toString()
