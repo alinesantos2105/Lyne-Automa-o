@@ -79,21 +79,30 @@ Deno.serve(async (request) => {
     }
 
     if (action === 'offers') {
+      const mappedOffers = nodes.map((item: any) => ({
+        itemId: String(item.itemId ?? ''),
+        productName: String(item.productName ?? ''),
+        offerLink: String(item.offerLink ?? ''),
+        imageUrl: String(item.imageUrl ?? ''),
+        priceMin: String(item.priceMin ?? ''),
+        priceMax: String(item.priceMax ?? ''),
+        commissionRate: String(item.commissionRate ?? ''),
+        sales: Number(item.sales ?? 0),
+        ratingStar: String(item.ratingStar ?? ''),
+        shopName: String(item.shopName ?? ''),
+      })).filter((item: any) => item.productName)
+      const searchTerms = keyword.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR').split(/\\s+/).filter(Boolean)
+      const matchingOffers = searchTerms.length
+        ? mappedOffers.filter((item: any) => {
+            const name = item.productName.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR')
+            return searchTerms.every((term: string) => name.includes(term))
+          })
+        : mappedOffers
       return json({
         connected: true,
-        offers: nodes.map((item: any) => ({
-          itemId: String(item.itemId ?? ''),
-          productName: String(item.productName ?? ''),
-          offerLink: String(item.offerLink ?? ''),
-          imageUrl: String(item.imageUrl ?? ''),
-          priceMin: String(item.priceMin ?? ''),
-          priceMax: String(item.priceMax ?? ''),
-          commissionRate: String(item.commissionRate ?? ''),
-          sales: Number(item.sales ?? 0),
-          ratingStar: String(item.ratingStar ?? ''),
-          shopName: String(item.shopName ?? ''),
-        })).filter((item: any) => item.productName),
-        count: nodes.length,
+        offers: matchingOffers,
+        count: matchingOffers.length,
+        totalReturnedByShopee: nodes.length,
       })
     }
 
