@@ -156,6 +156,28 @@ export default function App(){
   },[])
   useEffect(()=>{
     let alive=true
+    async function loadOfferQueue(){
+      if(!supabase)return
+      const {data:userData}=await supabase.auth.getUser()
+      if(!userData.user)return
+      const {data,error}=await supabase.from('affiliate_offer_queue').select('id,product_id,product_name,channel,scheduled_at,shared_at,message,status').eq('user_id',userData.user.id).order('scheduled_at',{ascending:true})
+      if(error){console.error('Erro ao carregar fila sincronizada:',error.message);return}
+      if(!alive)return
+      if(data&&data.length){
+        const rows=data.map((row:any)=>({id:row.id,productId:row.product_id,productName:row.product_name,channel:row.channel,scheduledAt:row.status==='shared'&&row.shared_at?row.shared_at:row.scheduled_at,message:row.message,status:row.status as 'pending'|'shared'}))
+        setOfferQueue(rows)
+        try{localStorage.setItem('lyne-offer-queue-v1',JSON.stringify(rows))}catch{}
+      }else if(offerQueue.length){
+        const rows=offerQueue.map(item=>({id:item.id,user_id:userData.user.id,product_id:item.productId,product_name:item.productName,channel:item.channel,scheduled_at:item.scheduledAt,shared_at:item.status==='shared'?item.scheduledAt:null,message:item.message,status:item.status}))
+        const {error:syncError}=await supabase.from('affiliate_offer_queue').upsert(rows,{onConflict:'id'})
+        if(syncError)console.error('Erro ao migrar fila local para a nuvem:',syncError.message)
+      }
+    }
+    loadOfferQueue()
+    return ()=>{alive=false}
+  },[])
+  useEffect(()=>{
+    let alive=true
     async function loadCampaigns(){
       if(!supabase)return
       setCampaignsLoading(true)
@@ -405,7 +427,20 @@ export default function App(){
   const publishedThisMonth=publishedHistory.filter(item=>{const date=new Date(item.publishedAt);const now=new Date();return date.getFullYear()===now.getFullYear()&&date.getMonth()===now.getMonth()})
   const publicationChannels=Object.entries(publishedHistory.reduce((acc,item)=>({...acc,[item.channel]:(acc[item.channel]||0)+1}),{} as Record<string,number>)).sort((a,b)=>b[1]-a[1])
   const publicationProducts=Object.entries(publishedHistory.reduce((acc,item)=>({...acc,[item.product]:(acc[item.product]||0)+1}),{} as Record<string,number>)).sort((a,b)=>b[1]-a[1]).slice(0,5)
-  const persistOfferQueue=(next:OfferQueueItem[])=>{setOfferQueue(next);try{localStorage.setItem('lyne-offer-queue-v1',JSON.stringify(next))}catch{}}
+  const persistOfferQueue=(next:OfferQueueItem[])=>{
+    setOfferQueue(next)
+    try{localStorage.setItem('lyne-offer-queue-v1',JSON.stringify(next))}catch{}
+    void (async()=>{
+      if(!supabase)return
+      const {data:userData}=await supabase.auth.getUser()
+      if(!userData.user)return
+      const rows=next.map(item=>({id:item.id,user_id:userData.user.id,product_id:item.productId,product_name:item.productName,channel:item.channel,scheduled_at:item.scheduledAt,shared_at:item.status==='shared'?item.scheduledAt:null,message:item.message,status:item.status}))
+      if(rows.length){
+        const {error}=await supabase.from('affiliate_offer_queue').upsert(rows,{onConflict:'id'})
+        if(error)console.error('Erro ao sincronizar fila de ofertas:',error.message)
+      }
+    })()
+  }
   const radarProducts=useMemo(()=>products.filter(product=>product.status==='Ativo').map(product=>{
     const historyDates=publishedHistory.filter(item=>item.product===product.name).map(item=>new Date(item.publishedAt).getTime()).filter(Number.isFinite)
     const sharedDates=offerQueue.filter(item=>item.productId===product.id&&item.status==='shared').map(item=>new Date(item.scheduledAt).getTime()).filter(Number.isFinite)
@@ -454,7 +489,16 @@ export default function App(){
     alert(next.length+' ofertas adicionadas à fila! A Lyne priorizou produtos menos divulgados e evitou repetições nas últimas 24 horas.')
   }
   const markQueueShared=(item:OfferQueueItem)=>persistOfferQueue(offerQueue.map(entry=>entry.id===item.id?{...entry,status:'shared',scheduledAt:new Date().toISOString()}:entry))
-  const removeQueueItem=(id:string)=>persistOfferQueue(offerQueue.filter(item=>item.id!==id))
+  const removeQueueItem=(id:string)=>{
+    persistOfferQueue(offerQueue.filter(item=>item.id!==id))
+    void (async()=>{
+      if(!supabase)return
+      const {data:userData}=await supabase.auth.getUser()
+      if(!userData.user)return
+      const {error}=await supabase.from('affiliate_offer_queue').delete().eq('id',id).eq('user_id',userData.user.id)
+      if(error)console.error('Erro ao remover oferta sincronizada:',error.message)
+    })()
+  }
   const markPlannerPublished=(key:string)=>{const day=plannerDays.find(item=>item.dateKey===key);if(!day?.product)return;const saved=savedContents.find(item=>String(item.id)===selectedPlannerSavedContent[key]);const record:PublishedRecord={dateKey:key,product:day.product.name,channel:day.channel,format:day.format,publishedAt:new Date().toISOString(),text:saved?.text||''};setPublishedHistory(current=>{const next=[record,...current.filter(item=>item.dateKey!==key)];try{localStorage.setItem('lyne-published-history-v1',JSON.stringify(next))}catch{}return next});setPlannerDayStatus(key,'published')}
   const openPlannerCreator=(product:Product,format:string)=>{
     setSelectedCreatorProduct(product.id)
