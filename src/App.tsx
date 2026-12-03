@@ -852,8 +852,6 @@ export default function App(){
     setSavedContents(current=>{const next=[item,...current];try{localStorage.setItem('lyne-saved-contents-v1',JSON.stringify(next))}catch{}return next})
     void (async()=>{if(!supabase)return;const {data:userData}=await supabase.auth.getUser();if(!userData.user)return;const {error}=await supabase.from('affiliate_saved_contents').upsert({id:item.id,user_id:userData.user.id,content:item.text,product:item.product,platform:item.platform,format:item.format,saved_at:item.savedAt},{onConflict:'id,user_id'});if(error)console.error('Erro ao sincronizar conteúdo salvo:',error.message)})()
   }
-    setSavedContents(current=>{const next=[item,...current];try{localStorage.setItem('lyne-saved-contents-v1',JSON.stringify(next))}catch{}return next})
-  }
   const reuseSavedContent=(item:SavedContent)=>{
     const product=products.find(product=>product.name===item.product)
     const platform=item.platform==='Shopee'?'shopee':item.platform==='Infoproduto'?'infoproduto':item.platform==='Outro'?'outro':'auto'
