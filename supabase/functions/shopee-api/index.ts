@@ -44,8 +44,9 @@ Deno.serve(async (request) => {
     const input = await request.json().catch(() => ({}))
     const action = input?.action === 'offers' ? 'offers' : 'test'
     const keyword = typeof input?.keyword === 'string' ? input.keyword.trim().slice(0, 80) : ''
+    const sortType = input?.sort === 'commission' ? 5 : 2
     const query = action === 'offers'
-      ? `query { productOfferV2(keyword: ${JSON.stringify(keyword)}, listType: 0, sortType: 2, page: 1, limit: 20) { nodes { itemId productName offerLink } } }`
+      ? `query { productOfferV2(keyword: ${JSON.stringify(keyword)}, listType: 0, sortType: ${sortType}, page: 1, limit: 20) { nodes { itemId productName offerLink imageUrl priceMin priceMax commissionRate sales ratingStar shopName } } }`
       : 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
     const payload = JSON.stringify({ query })
     const timestamp = Math.floor(Date.now() / 1000).toString()
@@ -84,6 +85,13 @@ Deno.serve(async (request) => {
           itemId: String(item.itemId ?? ''),
           productName: String(item.productName ?? ''),
           offerLink: String(item.offerLink ?? ''),
+          imageUrl: String(item.imageUrl ?? ''),
+          priceMin: String(item.priceMin ?? ''),
+          priceMax: String(item.priceMax ?? ''),
+          commissionRate: String(item.commissionRate ?? ''),
+          sales: Number(item.sales ?? 0),
+          ratingStar: String(item.ratingStar ?? ''),
+          shopName: String(item.shopName ?? ''),
         })).filter((item: any) => item.productName),
         count: nodes.length,
       })
