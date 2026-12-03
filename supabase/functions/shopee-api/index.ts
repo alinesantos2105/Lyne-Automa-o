@@ -104,6 +104,7 @@ Deno.serve(async (request) => {
         offers: matchingOffers,
         count: matchingOffers.length,
         totalReturnedByShopee: nodes.length,
+        sampleProductNames: matchingOffers.length ? [] : mappedOffers.slice(0, 5).map((item: any) => item.productName),
       })
     }
 
