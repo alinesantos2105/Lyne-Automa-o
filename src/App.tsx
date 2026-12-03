@@ -155,7 +155,6 @@ export default function App(){
     return ()=>{alive=false}
   },[])
   useEffect(()=>{
-  useEffect(()=>{
     let alive=true
     async function loadSavedContents(){
       if(!supabase)return
@@ -177,6 +176,7 @@ export default function App(){
     loadSavedContents()
     return ()=>{alive=false}
   },[])
+  useEffect(()=>{
     let alive=true
     async function loadOfferQueue(){
       if(!supabase)return
