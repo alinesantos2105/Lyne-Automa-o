@@ -288,13 +288,20 @@ export default function App(){
     }catch(error){setShopeeSearchMessage(error instanceof Error?error.message:'Não foi possível buscar ofertas na Shopee.')}
     finally{setShopeeSearchBusy(false)}
   }
+  const simplifyShopeeProductName=(value:string)=>{
+    let name=String(value||'').replace(/\s+/g,' ').trim()
+    name=name.replace(/\b(?:armazenamento de|saco de viagem|bolsa de viagem|organizador de|organizador|multifuncional|grande capacidade|uso diário|ideal para|perfeito para|promoção|oferta)\b.*$/i,'').trim()
+    name=name.replace(/\s+[-|,;:]\s*.*$/,'').trim()
+    if(name.length>68)name=name.slice(0,68).replace(/\s+\S*$/,'').trim()
+    return name||String(value||'').trim().slice(0,68)
+  }
   const isShopeeOfferSaved=(offer:any)=>products.some(product=>product.platform==='Shopee'&&((!!offer.offerLink&&product.affiliateUrl===offer.offerLink)||product.name.trim().toLocaleLowerCase('pt-BR')===String(offer.productName||'').trim().toLocaleLowerCase('pt-BR')))
   const saveShopeeOffer=async(offer:any)=>{
     if(isShopeeOfferSaved(offer)){setShopeeSearchMessage('Este produto já está cadastrado no seu catálogo.');return}
     if(!supabase)return
     const {data:userData}=await supabase.auth.getUser()
     if(!userData.user){setShopeeSearchMessage('Entre novamente na Lyne para cadastrar produtos.');return}
-    const {data,error}=await supabase.from('products').insert({user_id:userData.user.id,name:String(offer.productName).slice(0,180),affiliate_url:offer.offerLink||null,platform:'shopee',category:'Ofertas Shopee',status:'draft'}).select('id,name,category,price,commission_estimate,status,platform,affiliate_url').single()
+    const {data,error}=await supabase.from('products').insert({user_id:userData.user.id,name:simplifyShopeeProductName(String(offer.productName)),affiliate_url:offer.offerLink||null,platform:'shopee',category:'Ofertas Shopee',status:'draft'}).select('id,name,category,price,commission_estimate,status,platform,affiliate_url').single()
     if(error){setShopeeSearchMessage('Não foi possível cadastrar: '+error.message);return}
     if(data)setProducts(current=>[{id:data.id,name:data.name,category:data.category||'Ofertas Shopee',price:'—',commission:'A definir',status:'Rascunho',platform:'Shopee',affiliateUrl:data.affiliate_url||''},...current])
     setShopeeSearchMessage('Produto cadastrado no seu catálogo como rascunho.')
