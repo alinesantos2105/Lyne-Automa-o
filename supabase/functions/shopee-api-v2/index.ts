@@ -44,11 +44,13 @@ Deno.serve(async (request) => {
     const input = await request.json().catch(() => ({}))
     const action = input?.action === 'offers' ? 'offers' : 'test'
     const keyword = typeof input?.keyword === 'string' ? input.keyword.trim().slice(0, 80) : ''
-    const sortType = input?.sort === 'commission' ? 5 : 2
+    const isCommissionSort = input?.sort === 'commission'
+    const sortType = isCommissionSort ? 5 : 2
+    const listType = isCommissionSort ? 1 : 2
     const query = action === 'offers'
-      ? `query { productOfferV2(keyword: ${JSON.stringify(keyword)}, listType: 0, sortType: ${sortType}, page: 1, limit: 20) { nodes { itemId productName offerLink imageUrl priceMin priceMax } } }`
+      ? `query Offers($keyword: String, $listType: Int, $sortType: Int, $page: Int, $limit: Int) { productOfferV2(keyword: $keyword, listType: $listType, sortType: $sortType, page: $page, limit: $limit) { nodes { itemId productName offerLink imageUrl priceMin priceMax commissionRate sales shopName } } }`
       : 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
-    const payload = JSON.stringify({ query })
+    const payload = JSON.stringify({ query, ...(action === 'offers' ? { variables: { keyword, listType, sortType, page: 1, limit: 20 } } : {}) })
     const timestamp = Math.floor(Date.now() / 1000).toString()
     const signature = await sha256(appId + timestamp + payload + appSecret)
 
@@ -92,10 +94,11 @@ Deno.serve(async (request) => {
         ratingStar: String(item.ratingStar ?? ''),
         shopName: String(item.shopName ?? ''),
       })).filter((item: any) => item.productName)
-      const searchTerms = keyword.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR').split(/\\s+/).filter(Boolean)
+      const normalizeText = (value: string) => value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('pt-BR').replace(/[^a-z0-9]+/g, ' ').trim()
+      const searchTerms = normalizeText(keyword).split(' ').filter(Boolean)
       const matchingOffers = searchTerms.length
         ? mappedOffers.filter((item: any) => {
-            const name = item.productName.normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').toLocaleLowerCase('pt-BR')
+            const name = normalizeText(item.productName)
             return searchTerms.every((term: string) => name.includes(term))
           })
         : mappedOffers
