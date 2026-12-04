@@ -296,16 +296,33 @@ export default function App(){
     if(name.length>68)name=name.slice(0,68).replace(/\s+\S*$/,'').trim()
     return name||String(value||'').trim().slice(0,68)
   }
+  const parseShopeeDecimal=(value:any):number|null=>{
+    if(value===null||value===undefined||value==='')return null
+    const normalized=String(value).trim().replace(/[^0-9,.-]/g,'').replace(/,/g,'.')
+    const parsed=Number(normalized)
+    return Number.isFinite(parsed)&&parsed>0?parsed:null
+  }
+  const estimateShopeeCommission=(price:number|null,rateValue:any):number|null=>{
+    if(price===null||rateValue===null||rateValue===undefined||rateValue==='')return null
+    const raw=String(rateValue).trim()
+    const rate=parseShopeeDecimal(raw)
+    if(rate===null)return null
+    const fraction=raw.includes('%')||rate>1?rate/100:rate
+    if(fraction<=0||fraction>1)return null
+    return Math.round(price*fraction*100)/100
+  }
   const isShopeeOfferSaved=(offer:any)=>products.some(product=>product.platform==='Shopee'&&((!!offer.offerLink&&product.affiliateUrl===offer.offerLink)||product.name.trim().toLocaleLowerCase('pt-BR')===String(offer.productName||'').trim().toLocaleLowerCase('pt-BR')))
   const saveShopeeOffer=async(offer:any)=>{
     if(isShopeeOfferSaved(offer)){setShopeeSearchMessage('Este produto já está cadastrado no seu catálogo.');return}
     if(!supabase)return
     const {data:userData}=await supabase.auth.getUser()
     if(!userData.user){setShopeeSearchMessage('Entre novamente na Lyne para cadastrar produtos.');return}
-    const {data,error}=await supabase.from('products').insert({user_id:userData.user.id,name:simplifyShopeeProductName(String(offer.productName)),affiliate_url:offer.offerLink||null,platform:'shopee',category:'Ofertas Shopee',status:'draft'}).select('id,name,category,price,commission_estimate,status,platform,affiliate_url').single()
+    const price=parseShopeeDecimal(offer.priceMin)
+    const commission=estimateShopeeCommission(price,offer.commissionRate)
+    const {data,error}=await supabase.from('products').insert({user_id:userData.user.id,name:simplifyShopeeProductName(String(offer.productName)),affiliate_url:offer.offerLink||null,price,commission_estimate:commission,platform:'shopee',category:'Ofertas Shopee',status:'draft'}).select('id,name,category,price,commission_estimate,status,platform,affiliate_url').single()
     if(error){setShopeeSearchMessage('Não foi possível cadastrar: '+error.message);return}
-    if(data)setProducts(current=>[{id:data.id,name:data.name,category:data.category||'Ofertas Shopee',price:'—',commission:'A definir',status:'Rascunho',platform:'Shopee',affiliateUrl:data.affiliate_url||''},...current])
-    setShopeeSearchMessage('Produto cadastrado no seu catálogo como rascunho.')
+    if(data)setProducts(current=>[{id:data.id,name:data.name,category:data.category||'Ofertas Shopee',price:data.price==null?'—':Number(data.price).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),commission:data.commission_estimate==null?'A definir':Number(data.commission_estimate).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),status:'Rascunho',platform:'Shopee',affiliateUrl:data.affiliate_url||''},...current])
+    setShopeeSearchMessage(price!==null&&commission!==null?'Produto cadastrado com preço e comissão estimada.':'Produto cadastrado. A Shopee não informou preço ou comissão suficientes para estimar o valor.')
   }
   const connectInstagram=async()=>{
     if(!supabase){setInstagramMessage('O Supabase não está configurado nesta versão.');return}
