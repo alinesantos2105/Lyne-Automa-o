@@ -876,16 +876,16 @@ export default function App(){
         const description=(toneBodies[toneSetting as keyof typeof toneBodies]||toneBodies.persuasivo)[index]
         const body=format==='stories'?description:angle.body
         const cta=creatorCta!=='auto'?creatorCta:ctas[index]
-        const priceLine=price?'\\n💰 '+price:''
+        const priceLine=price?'\n💰 '+price:''
         const contentBody=body+priceLine
-        if(format==='stories')return ['STORY 1\\n'+opening,'STORY 2\\n'+contentBody,'STORY 3\\n'+cta].join('\\n\\n')+'\\n\\n'+hashtags
-        if(format==='reels')return ['ABERTURA\\n'+opening,'APRESENTAÇÃO\\n'+contentBody,'CHAMADA\\n'+cta].join('\\n\\n')+'\\n\\n'+hashtags
-        if(format==='whatsapp')return [opening,angle.body+priceLine,cta].join('\\n\\n')
-        return [opening,angle.body+priceLine,cta,hashtags].join('\\n\\n')
+        if(format==='stories')return ['STORY 1\n'+opening,'STORY 2\n'+contentBody,'STORY 3\n'+cta].join('\n\n')+'\n\n'+hashtags
+        if(format==='reels')return ['ABERTURA\n'+opening,'APRESENTAÇÃO\n'+contentBody,'CHAMADA\n'+cta].join('\n\n')+'\n\n'+hashtags
+        if(format==='whatsapp')return [opening,angle.body+priceLine,cta].join('\n\n')
+        return [opening,angle.body+priceLine,cta,hashtags].join('\n\n')
       })
       await Promise.resolve()
       setGeneratedVersions(versions)
-      setGenerated(versions.join('\\n\\n------------------------------\\n\\n'))
+      setGenerated(versions.join('\n\n------------------------------\n\n'))
     }catch(error){
       console.error('Erro ao montar conteúdo:',error)
       alert('Não foi possível montar o conteúdo. Tente novamente.')
