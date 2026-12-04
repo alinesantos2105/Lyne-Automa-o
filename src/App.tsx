@@ -266,7 +266,7 @@ export default function App(){
     if(!supabase){setShopeeConnected(false);setShopeeMessage('O Supabase não está configurado nesta versão.');return}
     setShopeeBusy(true);setShopeeMessage('');setShopeeSampleProduct('')
     try{
-      const {data,error}=await supabase.functions.invoke('shopee-api',{body:{}})
+      const {data,error}=await supabase.functions.invoke('shopee-api-v2',{body:{}})
       if(error)throw error
       if(!data?.connected)throw new Error(data?.error||'A Shopee não confirmou a conexão.')
       setShopeeConnected(true)
@@ -281,7 +281,7 @@ export default function App(){
     if(!supabase){setShopeeSearchMessage('O Supabase não está configurado.');return}
     setShopeeSearchBusy(true);setShopeeSearchMessage('Buscando ofertas na Shopee...');setShopeeOffers([])
     try{
-      const {data,error}=await supabase.functions.invoke('shopee-api',{body:{action:'offers',keyword:shopeeKeyword,sort:shopeeSort}})
+      const {data,error}=await supabase.functions.invoke('shopee-api-v2',{body:{action:'offers',keyword:shopeeKeyword,sort:shopeeSort}})
       if(error)throw error
       if(!data?.connected)throw new Error(data?.error||'A Shopee não retornou ofertas.')
       setShopeeOffers(Array.isArray(data.offers)?data.offers:[])
