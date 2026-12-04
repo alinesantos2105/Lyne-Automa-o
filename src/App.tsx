@@ -922,7 +922,16 @@ export default function App(){
         'Produtos variados':'#Achadinhos #DicaDeCompra #Ofertas',
         'Outro':'#Dicas #Novidades #Recomendacoes'
       }
-      const hashtags=(nicheHashtags[businessNiche]||'#Achadinhos #DicaDeCompra #Ofertas')+(isInfo?' #Infoproduto':'')+(platformSetting==='shopee'?' #Shopee':'')
+      const productContext=(selectedProduct?.category+' '+selectedProduct?.name+' '+request).toLocaleLowerCase('pt-BR')
+      const productHashtags =
+        /beleza|facial|massageador|skincare|maquiagem|cabelo|pele|serum|sérum|creme|cosmet/.test(productContext) ? '#Beleza #CuidadosComAPele #Autocuidado #Skincare' :
+        /moda|roupa|vestido|blusa|calca|calça|sapato|bolsa|acessorio|acessório|look/.test(productContext) ? '#Moda #Acessorios #Estilo #InspoDeLook' :
+        /casa|cozinha|decor|organiz|limpeza|utensilio|utensílio/.test(productContext) ? '#Casa #CasaOrganizada #Decoracao #DicasParaCasa' :
+        /bebe|bebê|infantil|maternidade|fralda|brinquedo/.test(productContext) ? '#Maternidade #MundoDoBebe #DicasParaMamas' :
+        /eletron|eletrôn|tecnolog|fone|celular|smartwatch|computador/.test(productContext) ? '#Tecnologia #Eletronicos #AchadinhosTech' :
+        /fitness|academia|treino|esporte|exercicio|exercício|yoga/.test(productContext) ? '#Fitness #VidaAtiva #Treino' :
+        /papelaria|caderno|caneta|escolar|material escolar/.test(productContext) ? '#Papelaria #VoltaAsAulas #Organizacao' : ''
+      const hashtags=(productHashtags||nicheHashtags[businessNiche]||'#Achadinhos #DicaDeCompra #Ofertas')+(isInfo?' #Infoproduto':'')+(platformSetting==='shopee'?' #Shopee':'')
       const versions=storyAngles.map((angle,index)=>{
         const opening=(toneOpenings[toneSetting as keyof typeof toneOpenings]||toneOpenings.persuasivo)[index]
         const description=(toneBodies[toneSetting as keyof typeof toneBodies]||toneBodies.persuasivo)[index]
