@@ -844,45 +844,33 @@ export default function App(){
       const product=selectedProduct?.name||request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'este produto'
       const price=selectedProduct&&selectedProduct.price!=='—'&&selectedProduct.price!=='A definir'?selectedProduct.price:''
       const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):formatSetting
-      const hooks=isInfo
-        ? ['✨ Quer conhecer uma nova possibilidade de aprendizado?','Está procurando um conteúdo para estudar no seu ritmo?','📚 Talvez este seja o conteúdo que você estava procurando!']
-        : ['✨ Tem novidade para quem ama descobrir achadinhos!','Sabe aquele produto que vale a pena conhecer melhor?','🛍️ Encontrei uma opção que pode chamar sua atenção!']
-      const bodies=isInfo
-        ? [
-          'Conheça '+product+' e veja a proposta, os conteúdos e as condições de acesso para avaliar se combina com o que você procura.',
-          'Acesse a apresentação de '+product+' para conferir o que está incluído e todos os detalhes antes de decidir.',
-          'Quer saber mais? Confira as informações disponíveis sobre '+product+' e conheça a proposta completa.'
-        ]
-        : [
-          'Dê uma olhada em '+product+'! No anúncio você pode conferir fotos, descrição e avaliações antes de escolher.',
-          product+' pode ser uma opção para conhecer. Confira as imagens, os detalhes e as informações diretamente no anúncio.',
-          'Ficou curiosa? Abra o anúncio de '+product+' e veja as características e avaliações para decidir com tranquilidade.'
-        ]
-      const defaultCtas=format==='whatsapp'
-        ? ['Quer o link? Me chama por aqui! 💬','Se quiser conferir, me peça o link! 💬','Gostou? Posso te enviar o link!']
+      const openings=isInfo
+        ? ['📚 Quer conhecer melhor '+product+'?','Está buscando uma nova opção para aprender?','✨ Que tal descobrir o que '+product+' oferece?']
+        : ['✨ Olha esse achadinho!','Procurando algo para conhecer? Dá uma olhada!','🛍️ Separei esta opção para você conferir!']
+      const descriptions=isInfo
+        ? ['Veja a proposta de '+product+', o conteúdo incluído e as condições de acesso.','Confira o que está incluído em '+product+' e avalie se faz sentido para seus objetivos.','Acesse a página para conhecer os detalhes, o conteúdo e as informações disponíveis.']
+        : ['Conheça '+product+'. No anúncio, você encontra fotos, descrição e avaliações para analisar antes de comprar.','Uma opção para colocar na sua lista! Confira as imagens, os detalhes e as avaliações de '+product+'.','Veja de perto '+product+' e confira as informações do anúncio para decidir se combina com o que procura.']
+      const toneOpenings={
+        urgente:['⏰ Confira esta opção e verifique a disponibilidade no anúncio.','Se interessou? Veja as condições e a disponibilidade enquanto estiver anunciada.','Vale conferir os detalhes desta oferta e verificar se ainda está disponível.'],
+        criativo:['👀 Seu próximo achadinho pode estar aqui!','✨ Uma descoberta para sua lista de desejos!','Quem aí também gosta de encontrar novidades? Dá uma olhada!'],
+        profissional:['Conheça '+product+' e confira as informações disponíveis.','Apresentamos uma opção para você avaliar com calma.','Consulte os detalhes do produto e as condições no anúncio.'],
+        persuasivo:openings
+      }
+      const ctas=format==='whatsapp'
+        ? ['Quer conferir? Me peça o link por aqui! 💬','Se tiver interesse, me chama que envio o link!','Gostou da opção? Posso compartilhar o link com você!']
         : isInfo
-          ? ['Clique no link para conhecer a proposta! 🔗','Acesse o link e confira todos os detalhes!','Quer saber mais? Confira no link!']
-          : ['🛍️ Toque no link e confira a oferta!','Gostou? Abra o anúncio para ver mais detalhes! 🔗','Confira as fotos e informações no anúncio!']
+          ? ['Acesse o link e conheça todos os detalhes! 🔗','Clique no link para conferir a proposta!','Quer saber mais? Confira no link!']
+          : ['Toque no link e confira a oferta! 🛍️','Clique para ver fotos, detalhes e avaliações!','Confira o anúncio e veja se é a opção certa para você!']
       const hashtags=isInfo?'#Infoproduto #Aprendizado #Conhecimento':'#Achadinhos #DicaDeCompra #Ofertas #Shopee'
-      const versions=hooks.map((hook,index)=>{
-        const toneHooks={
-          urgente:['🔥 Confira os detalhes desta opção enquanto ela estiver disponível.','Uma opção para conhecer hoje: veja as informações no anúncio!','Não deixe de conferir esta oferta e verificar a disponibilidade.'],
-          criativo:['✨ Seu próximo achadinho pode estar a um clique!','Que tal conhecer algo novo hoje? 👀','Uma descoberta para colocar na sua lista de opções!'],
-          profissional:['Conheça esta opção e avalie os detalhes.','Confira as informações disponíveis antes de escolher.','Veja a apresentação e os detalhes desta alternativa.'],
-          persuasivo:hooks
-        }
-        const selectedHook=(toneHooks[toneSetting as keyof typeof toneHooks]||hooks)[index]
-        const cta=creatorCta!=='auto'?creatorCta:defaultCtas[index]
+      const versions=descriptions.map((description,index)=>{
+        const opening=(toneOpenings[toneSetting as keyof typeof toneOpenings]||openings)[index]
+        const cta=creatorCta!=='auto'?creatorCta:ctas[index]
         const priceLine=price?'\n💰 '+price:''
-        const body=bodies[index]+priceLine
-        const result=format==='stories'
-          ? ['STORY 1\n'+selectedHook,'STORY 2\n'+body,'STORY 3\n'+cta,hashtags].join('\n\n')
-          : format==='reels'
-            ? ['CENA 1 — ABERTURA\n'+selectedHook,'CENA 2 — APRESENTAÇÃO\n'+body,'CENA 3 — CHAMADA\n'+cta,hashtags].join('\n\n')
-            : format==='whatsapp'
-              ? [selectedHook,body,cta].join('\n\n')
-              : [selectedHook,body,cta,hashtags].join('\n\n')
-        return result
+        const body=description+priceLine
+        if(format==='stories')return ['STORY 1\n'+opening,'STORY 2\n'+body,'STORY 3\n'+cta].join('\n\n')+'\n\n'+hashtags
+        if(format==='reels')return ['ABERTURA\n'+opening,'APRESENTAÇÃO\n'+body,'CHAMADA\n'+cta].join('\n\n')+'\n\n'+hashtags
+        if(format==='whatsapp')return [opening,body,cta].join('\n\n')
+        return [opening,body,cta,hashtags].join('\n\n')
       })
       await Promise.resolve()
       setGeneratedVersions(versions)
