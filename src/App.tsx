@@ -841,7 +841,7 @@ export default function App(){
       const normalized=request.toLocaleLowerCase('pt-BR')
       const selectedProduct=products.find(item=>item.id===selectedCreatorProduct)
       const isInfo=platformSetting==='infoproduto'||(platformSetting==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
-      const product=selectedProduct?.name||request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\\s+(uma?\\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\\s*(para|sobre|de|do|da)?\\s*/i,'').replace(/^(divulgar|promover)\\s+/i,'').replace(/[.!?]+$/,'').trim()||'este produto'
+      const product=selectedProduct?.name||request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'este produto'
       const price=selectedProduct&&selectedProduct.price!=='—'&&selectedProduct.price!=='A definir'?selectedProduct.price:''
       const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):formatSetting
       const hooks=isInfo
@@ -873,20 +873,20 @@ export default function App(){
         }
         const selectedHook=(toneHooks[toneSetting as keyof typeof toneHooks]||hooks)[index]
         const cta=creatorCta!=='auto'?creatorCta:defaultCtas[index]
-        const priceLine=price?'\\n💰 '+price:''
+        const priceLine=price?'\n💰 '+price:''
         const body=bodies[index]+priceLine
         const result=format==='stories'
-          ? ['STORY 1\\n'+selectedHook,'STORY 2\\n'+body,'STORY 3\\n'+cta,hashtags].join('\\n\\n')
+          ? ['STORY 1\n'+selectedHook,'STORY 2\n'+body,'STORY 3\n'+cta,hashtags].join('\n\n')
           : format==='reels'
-            ? ['CENA 1 — ABERTURA\\n'+selectedHook,'CENA 2 — APRESENTAÇÃO\\n'+body,'CENA 3 — CHAMADA\\n'+cta,hashtags].join('\\n\\n')
+            ? ['CENA 1 — ABERTURA\n'+selectedHook,'CENA 2 — APRESENTAÇÃO\n'+body,'CENA 3 — CHAMADA\n'+cta,hashtags].join('\n\n')
             : format==='whatsapp'
-              ? [selectedHook,body,cta].join('\\n\\n')
-              : [selectedHook,body,cta,hashtags].join('\\n\\n')
+              ? [selectedHook,body,cta].join('\n\n')
+              : [selectedHook,body,cta,hashtags].join('\n\n')
         return result
       })
       await Promise.resolve()
       setGeneratedVersions(versions)
-      setGenerated(versions.join('\\n\\n------------------------------\\n\\n'))
+      setGenerated(versions.join('\n\n------------------------------\n\n'))
     }catch(error){
       console.error('Erro ao montar conteúdo:',error)
       alert('Não foi possível montar o conteúdo. Tente novamente.')
