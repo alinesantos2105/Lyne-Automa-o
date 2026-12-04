@@ -51,20 +51,45 @@ Deno.serve(async (request) => {
       ? `query Offers($keyword: String, $listType: Int, $sortType: Int, $page: Int, $limit: Int) { productOfferV2(keyword: $keyword, listType: $listType, sortType: $sortType, page: $page, limit: $limit) { nodes { itemId productName offerLink imageUrl priceMin priceMax commissionRate sales shopName } } }`
       : 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
     const payload = JSON.stringify({ query, ...(action === 'offers' ? { variables: { keyword, listType, sortType, page: 1, limit: 20 } } : {}) })
-    const timestamp = Math.floor(Date.now() / 1000).toString()
-    const signature = await sha256(appId + timestamp + payload + appSecret)
+    let response: Response | null = null
+    let result: any = null
+    let lastError = ''
 
-    const response = await fetch('https://open-api.affiliate.shopee.com.br/graphql', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}`,
-      },
-      body: payload,
-      signal: AbortSignal.timeout(20000),
-    })
+    // A API da Shopee pode apresentar falhas transitórias. Repetimos apenas
+    // erros temporários, gerando uma assinatura nova em cada tentativa.
+    for (let attempt = 1; attempt <= 3; attempt++) {
+      try {
+        const timestamp = Math.floor(Date.now() / 1000).toString()
+        const signature = await sha256(appId + timestamp + payload + appSecret)
+        response = await fetch('https://open-api.affiliate.shopee.com.br/graphql', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `SHA256 Credential=${appId}, Timestamp=${timestamp}, Signature=${signature}`,
+          },
+          body: payload,
+          signal: AbortSignal.timeout(20000),
+        })
+        result = await response.json().catch(() => null)
 
-    const result = await response.json().catch(() => null)
+        const graphQLError = result?.errors?.map((item: any) => String(item?.message || '')).join('; ') || ''
+        const temporaryFailure = !response.ok && response.status >= 500
+          || /system error|internal server|temporar|timeout/i.test(graphQLError)
+
+        if (!temporaryFailure || attempt === 3) break
+        lastError = graphQLError || `HTTP ${response.status}`
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : 'Falha temporária de comunicação'
+        if (attempt === 3) break
+      }
+
+      await new Promise((resolve) => setTimeout(resolve, attempt * 700))
+    }
+
+    if (!response) {
+      console.error('Shopee API request failed after retries:', lastError)
+      return json({ connected: false, error: 'Não foi possível alcançar a Shopee após 3 tentativas. Tente novamente em instantes.' })
+    }
     if (!response.ok) {
       console.error('Shopee API HTTP error:', response.status)
       return json({ connected: false, error: `A Shopee recusou a solicitação (HTTP ${response.status}). Tente novamente em instantes.` })
