@@ -914,7 +914,7 @@ export default function App(){
       const nicheHashtags:Record<string,string>={
         'Beleza e cuidados pessoais':'#Beleza #Autocuidado #DicasDeBeleza',
         'Casa e decoração':'#CasaEDecoracao #Lar #DicasParaCasa',
-        'Moda e acessórios':'#Moda #Estilo #Acessorios',
+        'Moda e acessórios':'#Moda #Acessorios #Estilo #InspoDeLook #TendenciasDeModa',
         'Maternidade e bebê':'#Maternidade #MundoDoBebe #DicasParaMamas',
         'Eletrônicos e tecnologia':'#Tecnologia #Eletronicos #DicasTech',
         'Educação e infoprodutos':'#Aprendizado #Conhecimento #Desenvolvimento',
@@ -922,7 +922,7 @@ export default function App(){
         'Produtos variados':'#Achadinhos #DicaDeCompra #Ofertas',
         'Outro':'#Dicas #Novidades #Recomendacoes'
       }
-      const hashtags=isInfo?'#Infoproduto #Aprendizado #Conhecimento':(nicheHashtags[businessNiche]||'#Achadinhos #DicaDeCompra #Ofertas')+(platformSetting==='shopee'?' #Shopee':'')
+      const hashtags=(nicheHashtags[businessNiche]||'#Achadinhos #DicaDeCompra #Ofertas')+(isInfo?' #Infoproduto':'')+(platformSetting==='shopee'?' #Shopee':'')
       const versions=storyAngles.map((angle,index)=>{
         const opening=(toneOpenings[toneSetting as keyof typeof toneOpenings]||toneOpenings.persuasivo)[index]
         const description=(toneBodies[toneSetting as keyof typeof toneBodies]||toneBodies.persuasivo)[index]
