@@ -839,31 +839,33 @@ export default function App(){
     setGeneratedVersions([])
     try{
       const normalized=request.toLocaleLowerCase('pt-BR')
+      const selectedProduct=products.find(item=>item.id===selectedCreatorProduct)
       const isInfo=platformSetting==='infoproduto'||(platformSetting==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
       const platform=platformSetting==='auto'?(normalized.includes('shopee')?'Shopee':isInfo?'Infoproduto':'Produto/serviço'):platformSetting==='shopee'?'Shopee':platformSetting==='infoproduto'?'Infoproduto':'Outro'
-      const product=request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'seu produto'
+      const product=selectedProduct?.name||request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'este produto'
+      const price=selectedProduct&&selectedProduct.price!=='—'&&selectedProduct.price!=='A definir'?selectedProduct.price:''
       const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):formatSetting
-      const title=format==='reels'?'ROTEIRO PARA REELS':format==='stories'?'SEQUÊNCIA DE STORIES':format==='whatsapp'?'MENSAGEM PARA WHATSAPP':format==='instagram'?'LEGENDA PARA INSTAGRAM':'TEXTO DE DIVULGAÇÃO'
+      const title=format==='reels'?'ROTEIRO PARA REELS':format==='stories'?'SEQUÊNCIA DE STORIES':format==='whatsapp'?'MENSAGEM DE DIVULGAÇÃO':'LEGENDA PARA INSTAGRAM'
       const hooks=isInfo
-        ? ['Quer aprender algo novo e avançar no seu objetivo?','✨ Conhecimento abre portas — que tal começar por aqui?','Está buscando um conteúdo para dar o próximo passo?']
-        : ['Procurando uma opção prática para facilitar o seu dia?','✨ Sabe aquele achadinho que merece ser compartilhado? Olha só!','Uma dica de produto para colocar na sua lista de desejos!']
-      const urgentHooks=isInfo
-        ? ['⏳ Está avaliando começar? Confira os detalhes e veja se este conteúdo combina com seu momento.','Seu próximo aprendizado pode começar com uma boa pesquisa.','Antes de decidir, vale conhecer tudo o que este conteúdo oferece.']
-        : ['🔥 Encontrou uma opção interessante? Confira os detalhes enquanto a oferta estiver disponível.','Um achadinho que vale a pena conhecer!','Dê uma olhada nesta opção antes de fechar sua lista de compras.']
+        ? ['Quer aprender algo novo e avançar no seu objetivo?','✨ Conheça uma opção para dar o próximo passo!','Está buscando um conteúdo novo para aprender?']
+        : ['✨ Olha esse achadinho que pode facilitar o seu dia!','Procurando uma opção prática e bonita? Dá uma olhada!','🛍️ Uma dica para quem ama encontrar bons achadinhos!']
       const bodies=[
-        isInfo?'Conheça '+product+'. Veja o que está incluído, para quem é indicado e quais temas são abordados. Leia a descrição completa antes de decidir.':'Olha essa opção: '+product+'. Confira fotos, características, avaliações e detalhes do anúncio para avaliar se combina com o que você procura.',
-        isInfo?'Se você procura aprender sobre '+product+', confira a proposta, o conteúdo das aulas ou materiais e as condições de acesso.':'Se você está pesquisando '+product+', compare as características, veja as avaliações e confira se atende ao que você precisa.',
-        isInfo?'Uma oportunidade para conhecer melhor '+product+'. Consulte o conteúdo programático, os requisitos e as condições antes de fazer sua escolha.':'Vale conhecer '+product+'! Veja as informações do anúncio, confira medidas e detalhes e avalie se faz sentido para você.'
+        isInfo?'Conheça '+product+' e confira a proposta, o conteúdo e as condições de acesso antes de decidir.':'Conheça '+product+'. Confira as fotos, os detalhes e as avaliações no anúncio para saber se é a opção ideal para você.',
+        isInfo?'Veja tudo o que está incluído e confira se o conteúdo combina com o que você procura.':'Uma opção para ter por perto na rotina. Acesse o anúncio para conferir todos os detalhes e características.',
+        isInfo?'Confira o conteúdo programático e as condições disponíveis no link.':'Gostou? Confira as informações do anúncio e veja todos os detalhes antes de escolher.'
       ]
-      const defaultCtas=format==='whatsapp'?['Me chama aqui que eu te envio o link! 💬','Quer o link? É só me chamar!','Salve esta mensagem e me peça o link quando quiser.']:isInfo?['Acesse o link, confira todos os detalhes e veja se é para você! 🔗','Clique para conhecer a proposta completa.','Confira o conteúdo e as condições no link!']:['Toque no link e confira os detalhes da oferta! 🛍️','Gostou? Clique no link para ver fotos e informações.','Confira o anúncio e veja se é o que você procura!']
-      const hashtags=isInfo?'#Infoproduto #Aprendizado #Desenvolvimento #DicaDoDia':'#Achadinhos #DicaDeCompra #Ofertas #Shopee'
+      const defaultCtas=format==='whatsapp'?['Quer o link? É só me chamar! 💬','Me chama que eu te envio o link! 💬','Confira pelo link e me conte o que achou!']:isInfo?['Clique no link e conheça todos os detalhes! 🔗','Acesse o link para conferir a proposta!','Confira o conteúdo e as condições no link!']:['🛍️ Clique no link e confira!','Gostou? Acesse o link para ver mais! 🔗','Confira o anúncio e veja todos os detalhes!']
+      const hashtags=isInfo?'#Infoproduto #Aprendizado #Conhecimento':'#Achadinhos #DicaDeCompra #Ofertas #Shopee'
       const versions=hooks.map((hook,index)=>{
-        const selectedHook=toneSetting==='urgente'?urgentHooks[index]:toneSetting==='criativo'?hooks[(index+1)%3]:toneSetting==='profissional'?['Conheça uma opção que pode atender às suas necessidades.','Informação é essencial para uma boa escolha. Confira esta sugestão.','Veja os detalhes e avalie esta alternativa com tranquilidade.'][index]:hook
+        const selectedHook=toneSetting==='urgente'?['🔥 Confira essa opção e veja se ainda está disponível!','Uma opção interessante para conhecer hoje!','Não deixe de conferir os detalhes deste achadinho!'][index]:toneSetting==='criativo'?['✨ Um achadinho que merece sua atenção!','Seu próximo favorito pode estar aqui!','Pequenos detalhes que fazem a diferença!'][index]:toneSetting==='profissional'?['Conheça esta opção e confira seus detalhes.','Uma sugestão prática para conhecer melhor.','Confira esta alternativa e avalie se atende ao que procura.'][index]:hook
         const cta=creatorCta!=='auto'?creatorCta:defaultCtas[index]
         const body=bodies[index]
+        const priceLine=price?'\n💰 '+price:''
         const result=format==='stories'
-          ? [title+' — VERSÃO '+(index+1),'','STORY 1 — '+selectedHook,'','STORY 2 — '+body,'','STORY 3 — '+cta,'',hashtags,'','Plataforma: '+platform,'','Confira preço, condições e disponibilidade antes de publicar.'].join('\n')
-          : [title+' — VERSÃO '+(index+1),'',selectedHook,'',body,'',cta,'',hashtags,'','Plataforma: '+platform,'Tom: '+toneSetting,'','Confira as informações da oferta e não prometa resultados que não estejam comprovados.'].join('\n')
+          ? [title+' — VERSÃO '+(index+1),'','STORY 1 — '+selectedHook,'','STORY 2 — '+body+priceLine,'','STORY 3 — '+cta,'',hashtags].join('\n')
+          : format==='reels'
+          ? [title+' — VERSÃO '+(index+1),'','CENA 1: '+selectedHook,'','CENA 2: '+body+priceLine,'','CENA 3: '+cta,'',hashtags].join('\n')
+          : [title+' — VERSÃO '+(index+1),'',selectedHook,'',body+priceLine,'',cta,'',hashtags].join('\n')
         return result
       })
       await Promise.resolve()
