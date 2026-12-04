@@ -46,7 +46,7 @@ Deno.serve(async (request) => {
     const keyword = typeof input?.keyword === 'string' ? input.keyword.trim().slice(0, 80) : ''
     const isCommissionSort = input?.sort === 'commission'
     const sortType = isCommissionSort ? 5 : 2
-    const listType = isCommissionSort ? 1 : 2
+    const listType = isCommissionSort ? 0 : 2
     const query = action === 'offers'
       ? `query Offers($keyword: String, $listType: Int, $sortType: Int, $page: Int, $limit: Int) { productOfferV2(keyword: $keyword, listType: $listType, sortType: $sortType, page: $page, limit: $limit) { nodes { itemId productName offerLink imageUrl priceMin priceMax commissionRate sales shopName } } }`
       : 'query { productOfferV2(listType: 0, sortType: 2, limit: 1) { nodes { itemId productName } } }'
