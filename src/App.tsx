@@ -841,40 +841,51 @@ export default function App(){
       const normalized=request.toLocaleLowerCase('pt-BR')
       const selectedProduct=products.find(item=>item.id===selectedCreatorProduct)
       const isInfo=platformSetting==='infoproduto'||(platformSetting==='auto'&&(normalized.includes('infoproduto')||normalized.includes('curso')||normalized.includes('ebook')||normalized.includes('e-book')))
-      const product=selectedProduct?.name||request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\s+(uma?\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\s*(para|sobre|de|do|da)?\s*/i,'').replace(/^(divulgar|promover)\s+/i,'').replace(/[.!?]+$/,'').trim()||'este produto'
+      const product=selectedProduct?.name||request.replace(/^(por favor[,! ]*)?(crie|criar|faça|faca|escreva|gere|monte|mont(e|ar))\\s+(uma?\\s+)?(legenda|texto|post|publicação|publicacao|roteiro|mensagem|conteúdo|conteudo)?\\s*(para|sobre|de|do|da)?\\s*/i,'').replace(/^(divulgar|promover)\\s+/i,'').replace(/[.!?]+$/,'').trim()||'este produto'
       const price=selectedProduct&&selectedProduct.price!=='—'&&selectedProduct.price!=='A definir'?selectedProduct.price:''
       const format=formatSetting==='auto'?(normalized.includes('whatsapp')||normalized.includes('grupo')?'whatsapp':normalized.includes('reels')||normalized.includes('vídeo')||normalized.includes('video')?'reels':normalized.includes('story')?'stories':'instagram'):formatSetting
-      const openings=isInfo
-        ? ['📚 Quer conhecer melhor '+product+'?','Está buscando uma nova opção para aprender?','✨ Que tal descobrir o que '+product+' oferece?']
-        : ['✨ Olha esse achadinho!','Procurando algo para conhecer? Dá uma olhada!','🛍️ Separei esta opção para você conferir!']
-      const descriptions=isInfo
-        ? ['Veja a proposta de '+product+', o conteúdo incluído e as condições de acesso.','Confira o que está incluído em '+product+' e avalie se faz sentido para seus objetivos.','Acesse a página para conhecer os detalhes, o conteúdo e as informações disponíveis.']
-        : ['Conheça '+product+'. No anúncio, você encontra fotos, descrição e avaliações para analisar antes de comprar.','Uma opção para colocar na sua lista! Confira as imagens, os detalhes e as avaliações de '+product+'.','Veja de perto '+product+' e confira as informações do anúncio para decidir se combina com o que procura.']
+      const storyAngles=isInfo?[
+        {opening:'👀 Tem curiosidade sobre '+product+'?',body:'Passe para conhecer a proposta e descobrir o que esse conteúdo oferece.'},
+        {opening:'🔎 O que vale observar antes de escolher?',body:'Confira o conteúdo, o que está incluído e as condições de acesso na página.'},
+        {opening:'✨ Talvez seja o próximo passo que você procura!',body:'Conheça os detalhes de '+product+' e avalie se combina com seu momento.'}
+      ]:[
+        {opening:'👀 Posso te mostrar um achadinho?',body:'Olha só: '+product+'. Abra o anúncio e descubra todos os detalhes.'},
+        {opening:'🔎 O que observar antes de comprar?',body:'Compare as fotos, leia a descrição e confira as avaliações de quem já comprou.'},
+        {opening:'✨ Gostou da ideia? Então vale conferir!',body:'Veja as informações de '+product+' no anúncio e decida se é uma boa escolha para você.'}
+      ]
       const toneOpenings={
-        urgente:['⏰ Confira esta opção e verifique a disponibilidade no anúncio.','Se interessou? Veja as condições e a disponibilidade enquanto estiver anunciada.','Vale conferir os detalhes desta oferta e verificar se ainda está disponível.'],
-        criativo:['👀 Seu próximo achadinho pode estar aqui!','✨ Uma descoberta para sua lista de desejos!','Quem aí também gosta de encontrar novidades? Dá uma olhada!'],
-        profissional:['Conheça '+product+' e confira as informações disponíveis.','Apresentamos uma opção para você avaliar com calma.','Consulte os detalhes do produto e as condições no anúncio.'],
-        persuasivo:openings
+        urgente:['⏰ Achou interessante? Confira a oferta enquanto estiver disponível.','Antes de decidir, confira as condições e a disponibilidade no anúncio.','Não deixe de verificar os detalhes desta oferta!'],
+        criativo:['👀 Um achadinho chamou minha atenção!','🔎 Vamos descobrir os detalhes desta opção?','✨ Mais uma ideia para sua lista de desejos!'],
+        profissional:['Conheça esta opção: '+product+'.','Veja os detalhes e as informações disponíveis antes de escolher.','Uma sugestão para analisar com tranquilidade.'],
+        persuasivo:storyAngles.map(item=>item.opening)
+      }
+      const toneBodies={
+        urgente:['Abra o anúncio para consultar preço, condições e disponibilidade.','Confira as informações atualizadas diretamente na página do produto.','Veja os detalhes agora e avalie se vale aproveitar.'],
+        criativo:['Dê uma espiadinha nas fotos e descubra todos os detalhes.','Explore o anúncio e veja se essa opção combina com você.','Quem sabe esse não era o achadinho que faltava na sua lista?'],
+        profissional:['Consulte fotos, descrição e avaliações para tomar sua decisão.','Analise as características e as condições apresentadas no anúncio.','Confira as informações do produto diretamente na página.'],
+        persuasivo:storyAngles.map(item=>item.body)
       }
       const ctas=format==='whatsapp'
-        ? ['Quer conferir? Me peça o link por aqui! 💬','Se tiver interesse, me chama que envio o link!','Gostou da opção? Posso compartilhar o link com você!']
+        ? ['Quer ver? Me peça o link por aqui! 💬','Ficou com vontade de conferir? Me chama!','Posso te enviar o link. É só me chamar!']
         : isInfo
-          ? ['Acesse o link e conheça todos os detalhes! 🔗','Clique no link para conferir a proposta!','Quer saber mais? Confira no link!']
-          : ['Toque no link e confira a oferta! 🛍️','Clique para ver fotos, detalhes e avaliações!','Confira o anúncio e veja se é a opção certa para você!']
+          ? ['Acesse o link e conheça a proposta! 🔗','Confira o conteúdo completo na página!','Clique para saber mais e avaliar se é para você!']
+          : ['Toque no link e veja as fotos! 🛍️','Abra o anúncio, confira as avaliações e os detalhes!','Gostou? Acesse a oferta e confira!']
       const hashtags=isInfo?'#Infoproduto #Aprendizado #Conhecimento':'#Achadinhos #DicaDeCompra #Ofertas #Shopee'
-      const versions=descriptions.map((description,index)=>{
-        const opening=(toneOpenings[toneSetting as keyof typeof toneOpenings]||openings)[index]
+      const versions=storyAngles.map((angle,index)=>{
+        const opening=(toneOpenings[toneSetting as keyof typeof toneOpenings]||toneOpenings.persuasivo)[index]
+        const description=(toneBodies[toneSetting as keyof typeof toneBodies]||toneBodies.persuasivo)[index]
+        const body=format==='stories'?description:angle.body
         const cta=creatorCta!=='auto'?creatorCta:ctas[index]
-        const priceLine=price?'\n💰 '+price:''
-        const body=description+priceLine
-        if(format==='stories')return ['STORY 1\n'+opening,'STORY 2\n'+body,'STORY 3\n'+cta].join('\n\n')+'\n\n'+hashtags
-        if(format==='reels')return ['ABERTURA\n'+opening,'APRESENTAÇÃO\n'+body,'CHAMADA\n'+cta].join('\n\n')+'\n\n'+hashtags
-        if(format==='whatsapp')return [opening,body,cta].join('\n\n')
-        return [opening,body,cta,hashtags].join('\n\n')
+        const priceLine=price?'\\n💰 '+price:''
+        const contentBody=body+priceLine
+        if(format==='stories')return ['STORY 1\\n'+opening,'STORY 2\\n'+contentBody,'STORY 3\\n'+cta].join('\\n\\n')+'\\n\\n'+hashtags
+        if(format==='reels')return ['ABERTURA\\n'+opening,'APRESENTAÇÃO\\n'+contentBody,'CHAMADA\\n'+cta].join('\\n\\n')+'\\n\\n'+hashtags
+        if(format==='whatsapp')return [opening,angle.body+priceLine,cta].join('\\n\\n')
+        return [opening,angle.body+priceLine,cta,hashtags].join('\\n\\n')
       })
       await Promise.resolve()
       setGeneratedVersions(versions)
-      setGenerated(versions.join('\n\n------------------------------\n\n'))
+      setGenerated(versions.join('\\n\\n------------------------------\\n\\n'))
     }catch(error){
       console.error('Erro ao montar conteúdo:',error)
       alert('Não foi possível montar o conteúdo. Tente novamente.')
