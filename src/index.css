@@ -34,6 +34,7 @@
 .version-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .version-head>b{font-size:11px;color:#e9ddf2}
 .creator-version pre{margin-bottom:0}
+.creator-copy-lines{font:11px/1.7 'DM Sans';color:#d8cde0;background:#100d16;border:1px solid #33273b;padding:15px;border-radius:9px;overflow-wrap:anywhere}.creator-copy-line{min-height:1.7em;white-space:pre-wrap}
 @media(max-width:520px){.creator-options{grid-template-columns:1fr}.version-head{align-items:flex-start;flex-wrap:wrap}}
 
 
