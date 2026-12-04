@@ -49,7 +49,7 @@ export default function AuthGate() {
 
   if (loading) return <div className="auth-screen"><div className="auth-card">Carregando sua Lyne...</div></div>
   if (!isSupabaseConfigured) return <div className="auth-screen"><div className="auth-card"><div className="auth-brand"><Sparkles/> LYNE AUTOMACÃO</div><h1>Falta configurar a conexão</h1><p>O aplicativo já está preparado para usar seu Supabase, mas falta adicionar a URL e a chave publicável nas variáveis de ambiente da hospedagem.</p><p className="auth-hint">Configure VITE_SUPABASE_URL e VITE_SUPABASE_PUBLISHABLE_KEY. Não coloque chaves secretas no navegador.</p></div></div>
-  if (session) return <><App/><button className="logout-fab" onClick={() => supabase?.auth.signOut()}>Sair da conta</button></>
+  if (session) return <App />
 
   return <div className="auth-screen"><form className="auth-card" onSubmit={submit}>
     <div className="auth-brand"><span className="auth-logo"><Sparkles size={22}/></span><span>LYNE <small>AUTOMAÇÃO</small></span></div>
