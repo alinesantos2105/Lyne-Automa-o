@@ -143,6 +143,7 @@ export default function App(){
   const [newCategory,setNewCategory] = useState('')
   const [newCommission,setNewCommission] = useState('')
   const [prompt,setPrompt] = useState('')
+  const [lyneMessages,setLyneMessages] = useState<{role:'user'|'assistant';text:string}[]>([])
   const [selectedCreatorProduct,setSelectedCreatorProduct] = useState('')
   const [generated,setGenerated] = useState('')
   const [generatedVersions,setGeneratedVersions] = useState<string[]>([])
@@ -1011,24 +1012,31 @@ export default function App(){
     const request=prompt.trim()
     if(!request)return
     const normalized=request.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
-    if(/\b(campanha|campanhas|promocao)\b/.test(normalized)){
-      setCampaignName('Campanha sugerida pela Lyne')
-      setCampaignProduct('')
-      setCampaignPlatform('Shopee')
-      setCampaignStart('')
-      setCampaignEnd('')
-      setCampaignStatus('planned')
-      setCampaignNotes('Pedido inicial: '+request+'\nRevise os detalhes, escolha os produtos e ajuste as datas antes de salvar.')
-      setEditingCampaign(null)
-      setActive('Campanhas')
-      setShowCampaignForm(true)
-      return
+    const activeProducts=products.filter(item=>item.status==='Ativo')
+    const pendingOffers=offerQueue.filter(item=>item.status==='pending').length
+    const productsWithoutLink=activeProducts.filter(item=>!item.affiliateUrl?.trim()).length
+    const recordedCommission=sales.filter(item=>item.commission_status!=='cancelled').reduce((sum,item)=>sum+Number(item.commission_amount||0),0)
+    const recordedSales=sales.filter(item=>item.commission_status!=='cancelled').length
+    let answer=''
+    if(/produto|divulgar|prioridade|comecar|primeiro/.test(normalized)){
+      if(!activeProducts.length) answer='Ainda não encontrei produtos ativos no seu catálogo. Ative ou cadastre um produto em Produtos para que eu possa sugerir o que divulgar.'
+      else {
+        const candidate=activeProducts.find(item=>item.affiliateUrl?.trim())||activeProducts[0]
+        answer='Minha sugestão é começar por '+candidate.name+' ('+candidate.platform+(candidate.category?' · '+candidate.category:'')+'). '+(candidate.affiliateUrl?'Ele já tem link de afiliada cadastrado, então está pronto para preparar uma divulgação.':'Antes de divulgar, complete o link de afiliada desse produto.')+' Compare o resultado depois que registrar as divulgações e vendas na Lyne.'
+      }
+    } else if(/venda|comissao|resultado|desempenho|relatorio/.test(normalized)){
+      answer=recordedSales?'Você registrou '+recordedSales+' venda(s), com '+recordedCommission.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' em comissões não canceladas. Esses números refletem apenas os lançamentos feitos na Lyne.':'Ainda não há vendas registradas. Por isso, não consigo apontar um produto campeão nem calcular desempenho real. Registre suas vendas em Resultados para acompanhar comissões e comparar Shopee e infoprodutos.'
+    } else if(/campanha|promocao/.test(normalized)){
+      answer='Posso ajudar a estruturar uma campanha. Você tem '+activeProducts.length+' produto(s) ativo(s) no catálogo e '+campaigns.length+' campanha(s) cadastrada(s). Escolha produto, canal e datas em Campanhas; revise preços, disponibilidade e links antes de publicar.'
+    } else if(/oferta|fila|whatsapp|compartilhar/.test(normalized)){
+      answer='Sua fila tem '+pendingOffers+' oferta(s) aguardando compartilhamento. '+(pendingOffers?'Abra Fila de ofertas para revisar as mensagens e compartilhar manualmente.':'Você pode montar uma fila com seus produtos ativos que já tenham link de afiliada.')
+    } else if(/link/.test(normalized)){
+      answer=productsWithoutLink?'Encontrei '+productsWithoutLink+' produto(s) ativo(s) sem link de afiliada. Complete esses links em Produtos antes de preparar as divulgações.':'Todos os seus produtos ativos têm link de afiliada cadastrado.'
+    } else {
+      answer='Posso ajudar com catálogo, prioridades de divulgação, campanhas, fila de ofertas e resultados. Vejo '+activeProducts.length+' produto(s) ativo(s), '+campaigns.length+' campanha(s) cadastrada(s) e '+recordedSales+' venda(s) registrada(s). Faça uma pergunta sobre esses dados para eu orientar você.'
     }
-    if(/\b(semana|planejador|planejar|agenda|calendario)\b/.test(normalized)){setActive('Planejador');return}
-    if(/\b(venda|vendas|comissao|meta|resultado|resultados)\b/.test(normalized)){setActive('Resultados');return}
-    if(/\b(oferta|ofertas|fila|whatsapp|divulgar|divulgacao)\b/.test(normalized)){setActive('Fila de ofertas');return}
-    createContent()
-    setActive('Criador de conteúdo')
+    setLyneMessages(current=>[...current,{role:'user',text:request},{role:'assistant',text:answer}])
+    setPrompt('')
   }
   const Sidebar=()=> <aside className={'sidebar '+(mobileOpen?'open':'')}><div className="brand"><img className="brand-image" src="/brand.svg" alt="Lyne Automação"/><button className="mobile-close" onClick={()=>setMobileOpen(false)}><X size={19}/></button></div><div className="workspace-wrap"><button type="button" className="workspace workspace-trigger" aria-expanded={workspaceMenuOpen} onClick={()=>{setWorkspaceMenuOpen(open=>!open);setProfileMenuOpen(false)}}><div className="workspace-avatar">L</div><div><b>{workspaceName}</b><small>Plano inicial</small></div><ChevronDown size={15} className={workspaceMenuOpen?"menu-chevron expanded": "menu-chevron"}/></button>{workspaceMenuOpen&&<div className="sidebar-popover workspace-popover"><b>{workspaceName}</b><span>Gerencie as informações do seu espaço de trabalho.</span><button type="button" onClick={()=>{setActive("Meu negócio");setWorkspaceMenuOpen(false);setMobileOpen(false)}}><Building2 size={14}/> Configurações do negócio</button></div>}</div><p className="nav-caption">MENU PRINCIPAL</p><nav>{nav.map(item=><button key={item.label} className={'nav-item '+(active===item.label?'selected':'')} onClick={()=>{setActive(item.label);setMobileOpen(false)}}><item.icon size={18}/><span>{item.label}</span>{item.label==='Lyne IA'&&<span className="new-tag">IA</span>}</button>)}</nav><div className="sidebar-bottom"><div className="help-card"><div className="help-icon"><CircleHelp size={17}/></div><b>Precisa de ajuda?</b><p>Estamos aqui para facilitar suas vendas.</p><button onClick={()=>setActive('Lyne IA')}>Falar com a Lyne <ArrowUpRight size={14}/></button></div><div className="profile-wrap"><button type="button" className="profile profile-trigger" aria-expanded={profileMenuOpen} onClick={()=>{setProfileMenuOpen(open=>!open);setWorkspaceMenuOpen(false)}}><div className="profile-avatar">A</div><div><b>Minha conta</b><small>Afiliada</small></div><ChevronDown size={15} className={profileMenuOpen?"menu-chevron expanded": "menu-chevron"}/></button>{profileMenuOpen&&<div className="sidebar-popover profile-popover"><b>Minha conta</b><span>{accountEmail||"Conta conectada"}</span><button type="button" onClick={()=>{setActive("Minha conta");setProfileMenuOpen(false);setMobileOpen(false)}}><UserRound size={14}/> Dados da conta</button></div>}</div></div></aside>
   return <div className="app-shell"><Sidebar/>{mobileOpen&&<div className="scrim" onClick={()=>setMobileOpen(false)}/>}<main className="main"><header className="topbar"><button className="menu-btn" onClick={()=>setMobileOpen(true)}><Menu/></button><div className="crumb">Workspace <span>/</span> <b>{active}</b></div><div className="top-actions"><div className={"status status-"+serviceStatus} title={serviceStatus==="online"?"Conexão com o banco de dados confirmada":serviceStatus==="checking"?"Verificando conexão":serviceStatus==="offline"?"Sem conexão com o serviço de dados":"Serviço de dados não configurado"}><i/> {serviceStatus==="online"?"Lyne conectada":serviceStatus==="checking"?"Verificando conexão":serviceStatus==="offline"?"Conexão instável":"Modo limitado"}</div><button className="icon-btn" onClick={enablePushNotifications} disabled={pushBusy} title={pushEnabled?"Notificações ativadas":"Ativar notificações no celular"} aria-label="Ativar notificações no celular"><Bell size={18}/>{!pushEnabled&&<i/>}</button><div className="top-profile-wrap"><button type="button" className="top-avatar" aria-label="Abrir menu da minha conta" aria-expanded={profileMenuOpen} onClick={()=>{setProfileMenuOpen(open=>!open);setWorkspaceMenuOpen(false)}}>{(accountName||accountEmail||"A").trim().charAt(0).toUpperCase()}</button>{profileMenuOpen&&<div className="sidebar-popover top-profile-popover"><b>Minha conta</b><span>{accountName||accountEmail||"Conta conectada"}</span><button type="button" onClick={()=>{setActive("Minha conta");setProfileMenuOpen(false);setMobileOpen(false)}}><UserRound size={14}/> Dados da conta</button><button type="button" onClick={()=>{setProfileMenuOpen(false);signOut()}}><LogOut size={14}/> Sair da conta</button></div>}</div></div></header><div className="page">
