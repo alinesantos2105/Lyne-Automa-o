@@ -192,3 +192,10 @@ body{min-height:100vh;min-height:100dvh;overflow-x:hidden;overflow-y:auto;-webki
 .automation-run-row .campaign-main>div:last-child{min-width:0}
 .automation-run-row .campaign-main small{overflow-wrap:anywhere}
 @media(max-width:650px){.automation-run-row{align-items:flex-start;flex-direction:column;gap:10px}.automation-run-row>.campaign-status{margin-left:50px}}
+
+
+/* Identidade visual oficial Lyne */
+.brand{min-height:64px}
+.brand-image{display:block;width:174px;height:58px;object-fit:contain;object-position:left center;max-width:calc(100% - 28px)}
+.auth-brand{justify-content:center;margin-bottom:8px}
+.auth-brand-image{display:block;width:min(270px,82%);height:auto;max-height:86px;object-fit:contain}
