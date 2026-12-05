@@ -1020,9 +1020,9 @@ export default function App(){
     const recordedSales=sales.filter(item=>item.commission_status!=='cancelled').length
     let answer=''
     const previousRecommendation=[...lyneMessages].reverse().find(message=>message.role==='assistant'&&message.text.includes('Minha sugestão é começar por'))
-    const recommendationMatch=previousRecommendation?.text.match(/Minha sugestão é começar por (.+?) \\(/)
+    const recommendationMatch=previousRecommendation?.text.match(/Minha sugestão é começar por (.+?) \(/)
     const savedRecommendation=(()=>{try{return localStorage.getItem('lyne-last-recommendation-v1')||''}catch{return ''}})()
-    const mentionedProduct=activeProducts.find(item=>normalized.includes(item.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase()))
+    const mentionedProduct=activeProducts.find(item=>normalized.includes(item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))
     const previousProductName=recommendationMatch?.[1]||savedRecommendation
     const previousProduct=mentionedProduct||(previousProductName?activeProducts.find(item=>item.name.toLowerCase()===previousProductName.toLowerCase()):undefined)
     const isRecommendationQuestion=/por que|porque|qual o motivo|motivo da indicacao|motivo da recomendacao|por qual razao/.test(normalized)&&(/indic|recomend|suger|food plan/.test(normalized)||!!previousRecommendation||!!savedRecommendation)
