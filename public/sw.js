@@ -1,4 +1,4 @@
-const CACHE = 'lyne-shell-v7'
+const CACHE = 'lyne-shell-v8'
 
 self.addEventListener('install', event => {
   event.waitUntil(
