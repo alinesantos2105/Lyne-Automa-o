@@ -52,7 +52,7 @@ export default function AuthGate() {
   if (session) return <App />
 
   return <div className="auth-screen"><form className="auth-card" onSubmit={submit}>
-    <div className="auth-brand"><span className="auth-logo"><Sparkles size={22}/></span><span>LYNE <small>AUTOMAÇÃO</small></span></div>
+    <div className="auth-brand"><img className="auth-brand-image" src="/brand.svg" alt="Lyne Automação"/></div>
     <div className="auth-kicker">SUA INTELIGÊNCIA ARTIFICIAL DE VENDAS</div>
     <h1>{mode === 'login' ? 'Que bom ter você de volta!' : 'Crie sua conta Lyne'}</h1>
     <p>Acesse seu espaço para organizar e impulsionar suas vendas.</p>
