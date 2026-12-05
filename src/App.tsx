@@ -1018,7 +1018,15 @@ export default function App(){
     const recordedCommission=sales.filter(item=>item.commission_status!=='cancelled').reduce((sum,item)=>sum+Number(item.commission_amount||0),0)
     const recordedSales=sales.filter(item=>item.commission_status!=='cancelled').length
     let answer=''
-    if(/produto|divulgar|prioridade|comecar|primeiro/.test(normalized)){
+    const previousRecommendation=[...lyneMessages].reverse().find(message=>message.role==='assistant'&&message.text.includes('Minha sugestão é começar por'))
+    const recommendationMatch=previousRecommendation?.text.match(/Minha sugestão é começar por (.+?) \\(/)
+    const previousProductName=recommendationMatch?.[1]
+    const previousProduct=previousProductName?activeProducts.find(item=>item.name.toLowerCase()===previousProductName.toLowerCase()):undefined
+    if(/por que|porque|qual o motivo|motivo da indicacao|motivo da recomendacao|por qual razao/.test(normalized)&&previousRecommendation){
+      answer=previousProduct
+        ?'Indiquei '+previousProduct.name+' porque ele está ativo no seu catálogo e já tem link de afiliada cadastrado. Isso significa que está pronto para você preparar uma divulgação, não que já seja o produto com maior potencial de vendas. Como ainda não há vendas registradas, vamos acompanhar os cliques e resultados que você lançar para comparar com os outros produtos.'
+        :'Minha indicação anterior foi baseada nos dados disponíveis no seu catálogo, principalmente no status ativo e na existência de um link de afiliada. Ainda não há vendas registradas suficientes para afirmar que esse produto vende mais.'
+    } else if(/produto|divulgar|prioridade|comecar|primeiro/.test(normalized)){
       if(!activeProducts.length) answer='Ainda não encontrei produtos ativos no seu catálogo. Ative ou cadastre um produto em Produtos para que eu possa sugerir o que divulgar.'
       else {
         const candidate=activeProducts.find(item=>item.affiliateUrl?.trim())||activeProducts[0]
