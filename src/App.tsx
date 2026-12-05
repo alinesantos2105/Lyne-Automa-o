@@ -143,7 +143,7 @@ export default function App(){
   const [newCategory,setNewCategory] = useState('')
   const [newCommission,setNewCommission] = useState('')
   const [prompt,setPrompt] = useState('')
-  const [lyneMessages,setLyneMessages] = useState<{role:'user'|'assistant';text:string}[]>([])
+  const [lyneMessages,setLyneMessages] = useState<{role:'user'|'assistant';text:string}[]>(()=>{try{return JSON.parse(localStorage.getItem('lyne-assistant-history-v1')||'[]')}catch{return []}})
   const [selectedCreatorProduct,setSelectedCreatorProduct] = useState('')
   const [generated,setGenerated] = useState('')
   const [generatedVersions,setGeneratedVersions] = useState<string[]>([])
@@ -1008,6 +1008,7 @@ export default function App(){
     setTimeout(()=>setCopiedVersion(null),1600)
   }
   const copy=async()=>{await navigator.clipboard?.writeText(generated);setCopied(true);setTimeout(()=>setCopied(false),1600)}
+  useEffect(()=>{try{localStorage.setItem('lyne-assistant-history-v1',JSON.stringify(lyneMessages))}catch{}},[lyneMessages])
   const handleLyneAssistantMessage=()=>{
     const request=prompt.trim()
     if(!request)return
@@ -1019,7 +1020,7 @@ export default function App(){
     const recordedSales=sales.filter(item=>item.commission_status!=='cancelled').length
     let answer=''
     const previousRecommendation=[...lyneMessages].reverse().find(message=>message.role==='assistant'&&message.text.includes('Minha sugestão é começar por'))
-    const recommendationMatch=previousRecommendation?.text.match(/Minha sugestão é começar por (.+?) \\(/)
+    const recommendationMatch=previousRecommendation?.text.match(/Minha sugestão é começar por (.+?) \(/)
     const previousProductName=recommendationMatch?.[1]
     const previousProduct=previousProductName?activeProducts.find(item=>item.name.toLowerCase()===previousProductName.toLowerCase()):undefined
     if(/por que|porque|qual o motivo|motivo da indicacao|motivo da recomendacao|por qual razao/.test(normalized)&&previousRecommendation){
