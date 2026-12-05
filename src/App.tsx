@@ -1016,37 +1016,53 @@ export default function App(){
     const activeProducts=products.filter(item=>item.status==='Ativo')
     const pendingOffers=offerQueue.filter(item=>item.status==='pending').length
     const productsWithoutLink=activeProducts.filter(item=>!item.affiliateUrl?.trim()).length
-    const recordedCommission=sales.filter(item=>item.commission_status!=='cancelled').reduce((sum,item)=>sum+Number(item.commission_amount||0),0)
-    const recordedSales=sales.filter(item=>item.commission_status!=='cancelled').length
-    let answer=''
+    const validSales=sales.filter(item=>item.commission_status!=='cancelled')
+    const recordedCommission=validSales.reduce((sum,item)=>sum+Number(item.commission_amount||0),0)
+    const recordedSales=validSales.length
+    const findProduct=(items:Product[])=>items.find(item=>normalized.includes(item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))
+    const mentionedProduct=findProduct(products)
     const previousRecommendation=[...lyneMessages].reverse().find(message=>message.role==='assistant'&&message.text.includes('Minha sugestão é começar por'))
     const recommendationMatch=previousRecommendation?.text.match(/Minha sugestão é começar por (.+?) \(/)
     const savedRecommendation=(()=>{try{return localStorage.getItem('lyne-last-recommendation-v1')||''}catch{return ''}})()
-    const mentionedProduct=activeProducts.find(item=>normalized.includes(item.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()))
     const previousProductName=recommendationMatch?.[1]||savedRecommendation
-    const previousProduct=mentionedProduct||(previousProductName?activeProducts.find(item=>item.name.toLowerCase()===previousProductName.toLowerCase()):undefined)
+    const previousProduct=mentionedProduct||(previousProductName?products.find(item=>item.name.toLowerCase()===previousProductName.toLowerCase()):undefined)
+    const productSales=previousProduct?validSales.filter(item=>item.product_id===previousProduct.id||item.product_name.toLowerCase()===previousProduct.name.toLowerCase()):[]
     const isRecommendationQuestion=/por que|porque|qual o motivo|motivo da indicacao|motivo da recomendacao|por qual razao/.test(normalized)&&(/indic|recomend|suger|food plan/.test(normalized)||!!previousRecommendation||!!savedRecommendation)
-    if(isRecommendationQuestion){
+    const asksClicks=/clique|cliques|acesso|acessos|visita|visitas/.test(normalized)
+    const asksConversion=/conversao|taxa de conversao/.test(normalized)
+    const asksPerformance=/bom resultado|bons resultados|esta dando certo|esta funcionando|vale a pena|desempenho/.test(normalized)
+    let answer=''
+    if(asksClicks){
+      answer='Para acompanhar os cliques, consulte o painel de afiliados da plataforma em que o link foi gerado: na Shopee, veja os relatórios de desempenho de afiliados; em uma plataforma de infoprodutos, procure os relatórios de divulgação ou links. Selecione sempre o mesmo período e, quando possível, filtre pelo produto ou link. Importante: a Lyne ainda não captura nem armazena automaticamente a quantidade de cliques, então não vou inventar esse número. Por enquanto, anote os cliques informados pela plataforma e compare com as vendas registradas em Resultados.'
+      if(previousProduct)answer='Para acompanhar os cliques do '+previousProduct.name+', consulte o painel de afiliados da plataforma em que esse link foi gerado e filtre pelo mesmo período da sua divulgação. A Lyne confirma que o produto está '+(previousProduct.status==='Ativo'?'ativo':'cadastrado')+' e '+(previousProduct.affiliateUrl?.trim()?'tem link cadastrado':'ainda precisa de link')+', mas ainda não captura automaticamente os cliques. Confira esse número no painel da plataforma; depois compare o mesmo período com as vendas lançadas em Resultados. Não vou tratar link cadastrado como se fosse clique recebido.'
+    } else if(asksConversion){
+      answer='A taxa de conversão é calculada assim: (vendas ÷ cliques) × 100. Exemplo: 2 vendas a partir de 100 cliques = 2% de conversão. Para calcular a sua taxa real, precisamos dos cliques informados pelo painel da plataforma e das vendas do mesmo produto no mesmo período. A Lyne ainda não importa cliques automaticamente, então não consigo calcular essa taxa apenas com o link cadastrado.'
+      if(previousProduct)answer='Para calcular a conversão do '+previousProduct.name+', use: (vendas ÷ cliques) × 100. Precisamos comparar cliques e vendas do mesmo período. A Lyne tem '+productSales.length+' venda(s) registrada(s) para esse produto, mas ainda não recebe automaticamente a quantidade de cliques; consulte esse dado no painel da plataforma antes de calcular a taxa.'
+    } else if(asksPerformance){
+      answer=previousProduct?'Para avaliar se '+previousProduct.name+' está dando resultado, acompanhe quatro indicadores no mesmo período: cliques no painel da plataforma, vendas, taxa de conversão e comissão. Na Lyne, '+productSales.length+' venda(s) estão registradas para esse produto'+(productSales.length?' e somam '+productSales.reduce((sum,item)=>sum+Number(item.commission_amount||0),0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' em comissões.':'; ainda não há venda registrada para ele')+' A Lyne ainda não coleta cliques automaticamente. Se houver cliques e nenhuma venda, teste outro conteúdo, público ou chamada; se quase não houver cliques, trabalhe a apresentação e a distribuição do link.':'Para avaliar um produto, compare cliques, vendas, taxa de conversão e comissão no mesmo período. A Lyne acompanha as vendas e comissões que você registra, mas ainda não coleta cliques automaticamente. Sem os dois números — cliques e vendas — não é possível calcular a conversão.'
+    } else if(isRecommendationQuestion){
       answer=previousProduct
-        ?'Indiquei '+previousProduct.name+' porque ele está ativo no seu catálogo e já tem link de afiliada cadastrado. Isso significa que está pronto para você preparar uma divulgação, não que já seja o produto com maior potencial de vendas. Como ainda não há vendas registradas, vamos acompanhar os cliques e resultados que você lançar para comparar com os outros produtos.'
-        :'Minha indicação anterior foi baseada nos dados disponíveis no seu catálogo, principalmente no status ativo e na existência de um link de afiliada. Ainda não há vendas registradas suficientes para afirmar que esse produto vende mais.'
+        ?'Indiquei '+previousProduct.name+' porque ele está ativo no seu catálogo e já tem link de afiliada cadastrado. Isso significa que está pronto para você preparar uma divulgação, não que já seja o produto com maior potencial de vendas. Para descobrir se vale priorizá-lo, acompanhe cliques no painel da plataforma e registre vendas e comissões na Lyne.'
+        :'Minha indicação anterior foi baseada nos dados disponíveis no seu catálogo, principalmente no status ativo e na existência de um link de afiliada. Isso indica que o produto está pronto para divulgação, mas não prova que ele venda mais. Precisamos acompanhar cliques, vendas e comissões.'
     } else if(/produto|divulgar|prioridade|comecar|primeiro/.test(normalized)){
-      if(!activeProducts.length) answer='Ainda não encontrei produtos ativos no seu catálogo. Ative ou cadastre um produto em Produtos para que eu possa sugerir o que divulgar.'
-      else {
+      if(!activeProducts.length)answer='Ainda não encontrei produtos ativos no seu catálogo. Ative ou cadastre um produto em Produtos para que eu possa sugerir o que divulgar.'
+      else{
         const candidate=activeProducts.find(item=>item.affiliateUrl?.trim())||activeProducts[0]
         try{localStorage.setItem('lyne-last-recommendation-v1',candidate.name)}catch{}
-        answer='Minha sugestão é começar por '+candidate.name+' ('+candidate.platform+(candidate.category?' · '+candidate.category:'')+'). '+(candidate.affiliateUrl?'Ele já tem link de afiliada cadastrado, então está pronto para preparar uma divulgação.':'Antes de divulgar, complete o link de afiliada desse produto.')+' Compare o resultado depois que registrar as divulgações e vendas na Lyne.'
+        answer='Minha sugestão é começar por '+candidate.name+' ('+candidate.platform+(candidate.category?' · '+candidate.category:'')+'). '+(candidate.affiliateUrl?'Ele já tem link de afiliada cadastrado, então está pronto para preparar uma divulgação.':'Antes de divulgar, complete o link de afiliada desse produto.')+' Depois, confira os cliques no painel da plataforma e registre as vendas e comissões na Lyne. Só com esses dados poderemos comparar o desempenho real.'
       }
     } else if(/venda|comissao|resultado|desempenho|relatorio/.test(normalized)){
-      answer=recordedSales?'Você registrou '+recordedSales+' venda(s), com '+recordedCommission.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' em comissões não canceladas. Esses números refletem apenas os lançamentos feitos na Lyne.':'Ainda não há vendas registradas. Por isso, não consigo apontar um produto campeão nem calcular desempenho real. Registre suas vendas em Resultados para acompanhar comissões e comparar Shopee e infoprodutos.'
+      answer=recordedSales?'Você registrou '+recordedSales+' venda(s), com '+recordedCommission.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+' em comissões não canceladas. Esses números refletem apenas os lançamentos feitos na Lyne; os cliques ainda precisam ser consultados no painel da plataforma.':'Ainda não há vendas registradas. Por isso, não consigo apontar um produto campeão nem calcular desempenho real. Registre suas vendas em Resultados e consulte os cliques no painel da Shopee ou da plataforma do infoproduto para comparar os mesmos períodos.'
     } else if(/campanha|promocao/.test(normalized)){
-      answer='Posso ajudar a estruturar uma campanha. Você tem '+activeProducts.length+' produto(s) ativo(s) no catálogo e '+campaigns.length+' campanha(s) cadastrada(s). Escolha produto, canal e datas em Campanhas; revise preços, disponibilidade e links antes de publicar.'
+      answer='Posso ajudar a estruturar uma campanha. Você tem '+activeProducts.length+' produto(s) ativo(s) no catálogo e '+campaigns.length+' campanha(s) cadastrada(s). Escolha produto, canal e datas em Campanhas; revise preços, disponibilidade e links antes de publicar. Depois, acompanhe cliques no painel da plataforma e registre as vendas na Lyne.'
     } else if(/oferta|fila|whatsapp|compartilhar/.test(normalized)){
-      answer='Sua fila tem '+pendingOffers+' oferta(s) aguardando compartilhamento. '+(pendingOffers?'Abra Fila de ofertas para revisar as mensagens e compartilhar manualmente.':'Você pode montar uma fila com seus produtos ativos que já tenham link de afiliada.')
+      answer='Sua fila tem '+pendingOffers+' oferta(s) aguardando compartilhamento. '+(pendingOffers?'Abra Fila de ofertas para revisar as mensagens e compartilhar manualmente.':'Você pode montar uma fila com seus produtos ativos que já tenham link de afiliada.')+' A Lyne prepara e organiza as ofertas; o compartilhamento ainda é feito por você.'
     } else if(/link/.test(normalized)){
-      answer=productsWithoutLink?'Encontrei '+productsWithoutLink+' produto(s) ativo(s) sem link de afiliada. Complete esses links em Produtos antes de preparar as divulgações.':'Todos os seus produtos ativos têm link de afiliada cadastrado.'
-    } else {
-      answer='Posso ajudar com catálogo, prioridades de divulgação, campanhas, fila de ofertas e resultados. Vejo '+activeProducts.length+' produto(s) ativo(s), '+campaigns.length+' campanha(s) cadastrada(s) e '+recordedSales+' venda(s) registrada(s). Faça uma pergunta sobre esses dados para eu orientar você.'
+      answer=productsWithoutLink?'Encontrei '+productsWithoutLink+' produto(s) ativo(s) sem link de afiliada. Complete esses links em Produtos antes de preparar as divulgações.':'Todos os seus produtos ativos têm link de afiliada cadastrado. Isso confirma que os links estão preenchidos, mas não informa quantos cliques receberam. Para ver acessos, consulte os relatórios da plataforma de afiliados.'
+    } else if(/ajuda|pode fazer|o que voce faz|como pode ajudar/.test(normalized)){
+      answer='Posso analisar seu catálogo, sugerir prioridades, orientar campanhas, organizar a fila de ofertas e interpretar vendas e comissões registradas. Também explico como acompanhar cliques e conversão nos painéis das plataformas. Ainda não busco métricas externas nem registro cliques automaticamente; quando um dado não estiver disponível, vou avisar em vez de inventar.'
+    } else{
+      answer='Posso ajudar com catálogo, prioridades de divulgação, campanhas, fila de ofertas, cliques e resultados. No momento vejo '+activeProducts.length+' produto(s) ativo(s), '+campaigns.length+' campanha(s) cadastrada(s) e '+recordedSales+' venda(s) registrada(s). Faça uma pergunta específica e vou orientar com os dados disponíveis, deixando claro o que ainda precisa ser consultado fora da Lyne.'
     }
     setLyneMessages(current=>[...current,{role:'user',text:request},{role:'assistant',text:answer}])
     setPrompt('')
