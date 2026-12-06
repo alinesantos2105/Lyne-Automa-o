@@ -1130,6 +1130,15 @@ PERSONALIZAÇÃO E PUBLICAÇÃO
     } else{
       answer='Posso ajudar com catálogo, prioridades de divulgação, campanhas, fila de ofertas, cliques e resultados. No momento vejo '+activeProducts.length+' produto(s) ativo(s), '+campaigns.length+' campanha(s) cadastrada(s) e '+recordedSales+' venda(s) registrada(s). Faça uma pergunta específica e vou orientar com os dados disponíveis, deixando claro o que ainda precisa ser consultado fora da Lyne.'
     }
+    if(previousProduct){
+      const registeredLink=previousProduct.affiliateUrl?.trim()
+      if(registeredLink)answer=answer.split('[seu link de afiliada]').join(registeredLink)
+      const registeredPrice=previousProduct.price?.trim()
+      if(registeredPrice&&registeredPrice!=='—'){
+        const priceReference=registeredPrice+' (preço cadastrado como referência; confirme o valor e as condições atuais na página oficial)'
+        answer=answer.split('[preço e condições atuais]').join(priceReference).split('[dados atuais]').join(priceReference)
+      }
+    }
     setLyneMessages(current=>[...current,{role:'user',text:request},{role:'assistant',text:answer}])
     setPrompt('')
   }
