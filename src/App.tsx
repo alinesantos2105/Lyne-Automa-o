@@ -1038,7 +1038,56 @@ export default function App(){
     let answer=''
     if(asksPlatformAdaptation){
       const name=previousProduct?.name||'o produto'
-      answer='Vou adaptar a divulgação de '+name+' para Instagram e WhatsApp, respeitando o jeito de consumo de cada canal. Como os detalhes oficiais da oferta ainda não foram confirmados, mantenho os campos entre colchetes para você preencher somente com informações verificadas.\n\nINSTAGRAM — DIA 1 (REEL + STORIES)\nRoteiro do Reel (15–20 s): 1) Gancho: “Você está pesquisando [necessidade confirmada]?” 2) Apresente: “Estou conhecendo o '+name+' e reuni os pontos que vale conferir.” 3) Fechamento: “Veja o conteúdo e as condições antes de decidir.”\nTexto na tela: “O que conferir antes de escolher”.\nLegenda: “Está pesquisando sobre [tema confirmado]? Conheça a apresentação do '+name+', confira o que está incluído e avalie se combina com o que você procura. #publi #afiliado”\nStories: 1) Enquete: “Você pesquisa antes de comprar?” 2) “Estou conhecendo o '+name+'.” 3) “Confira os detalhes no link da bio/adesivo de link.”\nCTA: “Toque no link e confira a apresentação oficial.”\n\nWHATSAPP — DIA 1 (STATUS + GRUPO)\nStatus 1: “Pesquisando [tema confirmado]?” Status 2: “Estou conhecendo o '+name+'.” Status 3: “Veja os detalhes e as condições aqui: [seu link de afiliada]”.\nMensagem para grupo: “💜 Dica da Promos da Lyne: estou compartilhando o '+name+'. Antes de decidir, confira a apresentação e as condições neste link: [seu link de afiliada].”\n\nINSTAGRAM — DIA 2 (CARROSSEL + STORIES)\nCarrossel: Slide 1 “Conheça o '+name+'”; Slide 2 “O que está incluído: [dado oficial]”; Slide 3 “Para quem é indicado: [dado oficial]”; Slide 4 “Preço e condições: [dados atuais]”; Slide 5 “Confira tudo na página oficial”. Legenda: “Salve este post para consultar os pontos importantes. Confirme conteúdo, indicação e condições diretamente na página oficial antes de comprar.” Stories: compartilhe os slides e finalize com o adesivo de link. CTA: “Acesse o link e confira as informações completas.”\n\nWHATSAPP — DIA 2 (STATUS + GRUPO)\nStatus 1: “O que vem no '+name+'? Confira os detalhes oficiais.” Status 2: “Conteúdo: [informação confirmada]. Condições: [informação atual].” Status 3: “Veja a apresentação completa: [seu link de afiliada]”.\nMensagem para grupo: “💜 Para quem pediu mais informações: aqui está a apresentação do '+name+'. Confira o conteúdo e as condições direto na página: [seu link de afiliada].”\n\nINSTAGRAM — DIA 3 (REEL CURTO + STORIES)\nRoteiro: “Antes de escolher o '+name+', confira o que está incluído, para quem é indicado e quais são as condições. Compare com o que você procura e decida com calma.” Legenda: “Informação clara ajuda a fazer uma escolha consciente. Consulte a página oficial e veja se faz sentido para você.” Stories: 1) “Ainda tem dúvidas?” 2) “Confira os detalhes oficiais.” 3) “Acesse pelo link.” CTA: “Veja a oferta pelo link, se fizer sentido para você.”\n\nWHATSAPP — DIA 3 (STATUS + GRUPO)\nStatus 1: “Ainda tem dúvidas sobre o '+name+'?” Status 2: “Confira conteúdo, preço e condições na página oficial.” Status 3: “Consulte aqui: [seu link de afiliada]”.\nMensagem para grupo: “💜 Último lembrete sobre o '+name+': se tiver interesse, confira a apresentação e as condições atualizadas por aqui: [seu link de afiliada].”\n\nUse no Instagram o link da bio ou o adesivo de link nos Stories, conforme os recursos disponíveis na conta. No WhatsApp, substitua o campo pelo seu link de afiliada e compartilhe manualmente no Status ou grupo. Identifique os links por canal quando a plataforma permitir. Não publique campos entre colchetes sem confirmar os dados; não invente benefícios, avaliações ou resultados. A Lyne prepara os textos, mas não publica automaticamente nem importa cliques.'
+      answer=`Vou trabalhar com três ângulos diferentes para ${name}: descoberta, informação útil e decisão consciente. Assim, cada publicação terá uma função própria — sem repetir a mesma chamada e sem inventar características da oferta.
+
+INSTAGRAM — DIA 1 | DESCOBERTA
+Reel (15–20 s)
+Gancho falado: “Antes de escolher qualquer produto, tem uma coisa que vale fazer: olhar além da chamada.”
+Cena 1: apareça em vídeo ou use imagens neutras relacionadas ao tema confirmado.
+Cena 2: texto na tela: “O que é o ${name}?”
+Cena 3: “Estou reunindo as informações para você consultar com calma. Veja o que a página oficial apresenta.”
+Legenda: “Uma boa escolha começa com informação. Se você está pesquisando sobre [tema confirmado], conheça a apresentação do ${name} e confira os detalhes antes de decidir. Salve para consultar depois.”
+Stories: enquete “Você costuma comparar as informações antes de comprar?”; depois, “Hoje o assunto é: o que conferir sobre o ${name}”; finalize com o adesivo de link.
+CTA: “Conheça a apresentação e tire suas próprias conclusões.”
+
+WHATSAPP — DIA 1 | CONVERSA LEVE
+Status: “Dica rápida: antes de comprar, vale conferir direitinho o que a oferta inclui.” / “Estou olhando as informações do ${name}.” / “Se quiser conhecer também, deixei a apresentação aqui: [seu link de afiliada]”.
+Mensagem para o grupo: “💜 Pessoal, trouxe uma opção para quem está pesquisando [tema confirmado]: ${name}. Não vou resumir o que ainda não confirmei; deixo aqui a apresentação para vocês conferirem conteúdo e condições: [seu link de afiliada].”
+
+INSTAGRAM — DIA 2 | CONTEÚDO QUE AJUDA
+Carrossel de 5 slides:
+1. “4 pontos para conferir antes de escolher”
+2. “O que está incluído?” — [informação confirmada na página oficial]
+3. “Para quem é indicado?” — [descrição oficial, sem ampliar a promessa]
+4. “Quanto custa e quais são as condições?” — [preço e condições atuais]
+5. “Leia os detalhes e veja se combina com o que você procura.”
+Legenda: “Em vez de decidir só pela chamada, confira estes pontos na página oficial do ${name}. Informação clara ajuda você a comparar e escolher com mais segurança. Qual desses pontos você costuma olhar primeiro?”
+Stories: quiz “O que você confere primeiro: conteúdo, preço ou condições?”; compartilhe o carrossel; finalize com o link.
+CTA: “Salve este checklist e consulte a apresentação completa.”
+
+WHATSAPP — DIA 2 | RESPOSTA OBJETIVA
+Status: “Está em dúvida sobre o que conferir numa oferta?” / “Olhe conteúdo, indicação, preço e condições — sempre na página oficial.” / “Aqui está a apresentação do ${name}: [seu link de afiliada]”.
+Mensagem para o grupo: “💜 Deixo um checklist para quem está avaliando o ${name}: confira o que está incluído, para quem é indicado e as condições atuais. As informações completas estão na página oficial: [seu link de afiliada].”
+
+INSTAGRAM — DIA 3 | DECISÃO SEM PRESSÃO
+Reel curto
+Gancho: “Ainda está avaliando o ${name}? Faça estas três perguntas antes de decidir.”
+Texto/cenas: “Entendi o que está incluído?” / “Conferi preço e condições?” / “Isso corresponde ao que estou procurando?”
+Fechamento: “Se ainda tiver dúvidas, volte à apresentação oficial.”
+Legenda: “Não precisa decidir por impulso. Confira as informações do ${name}, compare com sua necessidade e escolha somente se fizer sentido para você.”
+Stories: caixa de perguntas “Ficou alguma dúvida sobre as informações da oferta?”; responda apenas com dados confirmados; encerre com o link.
+CTA: “Consulte os detalhes e decida no seu tempo.”
+
+WHATSAPP — DIA 3 | LEMBRETE PESSOAL
+Status: “Passando para deixar o link para quem queria consultar com calma.” / “Confira conteúdo, preço e condições atualizadas do ${name}.” / “Apresentação oficial: [seu link de afiliada]”.
+Mensagem para o grupo: “💜 Para quem pediu o link do ${name}, está aqui novamente: [seu link de afiliada]. Confiram os detalhes e as condições diretamente na página. Se não for o que procuram agora, tudo bem.”
+
+PERSONALIZAÇÃO E PUBLICAÇÃO
+- No Instagram, priorize gancho visual, texto curto na tela, interação nos Stories e conteúdo que possa ser salvo.
+- No WhatsApp, use frases mais próximas e diretas; no grupo, compartilhe como indicação informativa, sem pressão e sem repetir mensagens em excesso.
+- Troque os campos entre colchetes apenas por informações verificadas. Se não tiver o dado, retire a frase.
+- Use links identificáveis por canal quando possível. Compartilhe manualmente no Status e no grupo; a Lyne ainda não publica automaticamente nem importa cliques.
+- Depois dos três dias, compare os cliques de cada canal no painel de afiliados e as vendas do mesmo período registradas em Resultados. ${previousProduct?'O produto selecionado está cadastrado como '+previousProduct.platform+(previousProduct.category?' na categoria '+previousProduct.category:'')+'.':''}`
     } else if(asksContentProduction){
       const name=previousProduct?.name||'o produto'
       answer='Aqui estão os 3 conteúdos para '+name+'. Como ainda não tenho a página oficial nem os detalhes confirmados da oferta, deixei os pontos específicos entre colchetes para você preencher após conferir as informações do produtor.\n\nDIA 1 — REEL: DESPERTAR INTERESSE\nRoteiro: Cena 1: “Você está buscando [objetivo ou necessidade descrita na página oficial]?” Cena 2: “Conheci o '+name+' e estou conferindo os detalhes para entender se ele combina com essa necessidade.” Cena 3: “Antes de decidir, veja o que está incluído e as condições.”\nTexto na tela: “Conheça os detalhes antes de decidir”.\nLegenda: “Se você está pesquisando sobre [tema confirmado], vale conhecer as informações do '+name+'. Consulte a apresentação oficial, confira o conteúdo e veja se faz sentido para você.”\nStories: 1) “Você costuma pesquisar bem antes de escolher um produto?” 2) “Estou conhecendo o '+name+'.” 3) “Veja os detalhes e as condições no link.”\nCTA: “Acesse o link e confira a apresentação oficial.”\n\nDIA 2 — CARROSSEL: ESCLARECER DÚVIDAS\nSlides: 1) “O que saber antes de conhecer o '+name+'” 2) “O que está incluído: [informação confirmada]” 3) “Para quem é indicado: [conforme a página oficial]” 4) “Preço e condições: [dados atuais]” 5) “Leia todos os detalhes na página oficial.”\nLegenda: “Separei os principais pontos para você avaliar com calma. As informações sobre conteúdo, indicação e condições devem ser conferidas diretamente na página oficial.”\nStories: mostre os slides em sequência e finalize com o link.\nCTA: “Confira o conteúdo completo e as condições no link.”\n\nDIA 3 — VÍDEO CURTO: AJUDAR NA DECISÃO\nRoteiro: “Ainda tem dúvidas sobre o '+name+'? Antes de comprar, confira o que está incluído, para quem é indicado, o preço e as condições na página oficial. Compare com o que você procura e decida sem pressa.”\nLegenda: “A melhor escolha é aquela feita com informação. Consulte a página oficial do '+name+', leia as condições e avalie se atende ao que você procura.”\nStories: 1) “Ficou com alguma dúvida?” 2) “Confira as informações oficiais e as condições.” 3) “O link está aqui para você consultar.”\nCTA: “Se fizer sentido para você, veja a oferta pelo link.”\n\nAntes de publicar, substitua todos os trechos entre colchetes por dados confirmados; se não encontrar a informação, remova o trecho. Não use depoimentos, resultados, promessas ou benefícios que não estejam comprovados. Depois acompanhe os cliques no painel de afiliados e registre as vendas reais em Resultados; a Lyne ainda não importa cliques automaticamente.'
