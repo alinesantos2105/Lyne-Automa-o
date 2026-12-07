@@ -7,3 +7,6 @@ verify_jwt = false
 
 [functions.shopee-api]
 verify_jwt = false
+
+[functions.generate-image]
+verify_jwt = true
