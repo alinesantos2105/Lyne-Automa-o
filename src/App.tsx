@@ -1040,45 +1040,45 @@ export default function App(){
       const name=previousProduct?.name||'o produto'
       const priceReference=previousProduct?.price&&previousProduct.price!=='—'?`${previousProduct.price} (preço cadastrado como referência; confirme o valor e as condições atuais na página oficial)`:'consulte o preço e as condições atuais na página oficial'
       const productDataNote=previousProduct?`\n\nCONTEXTO DISPONÍVEL NO CATÁLOGO\n- Produto: ${previousProduct.name}\n- Categoria cadastrada: ${previousProduct.category||'não informada'}\n- Plataforma: ${previousProduct.platform}\n- Preço cadastrado: ${previousProduct.price&&previousProduct.price!=='—'?previousProduct.price:'não informado'}\n- Comissão estimada (dado interno; não incluir no conteúdo para compradores): ${previousProduct.commission&&previousProduct.commission!=='A definir'?previousProduct.commission:'não informada'}\n- Link de afiliada cadastrado: ${previousProduct.affiliateUrl?.trim()||'não cadastrado'}\nSe houver link cadastrado, inclua o endereço completo diretamente nos CTAs e nas mensagens de Status/grupo. O preço cadastrado é apenas referência; oriente a conferir valor e condições atuais na página oficial.\nUse a categoria apenas como contexto amplo. Ela não comprova benefícios, ingredientes, resultados, público indicado ou características específicas. Para afirmar esses detalhes, consulte a página oficial.`:'\n\nNenhum produto específico foi identificado no catálogo. Selecione ou mencione o produto para personalizar o conteúdo.'
-      answer=`Vou trabalhar com três ângulos diferentes para ${name}: descoberta, informação útil e decisão consciente. Assim, cada publicação terá uma função própria — sem repetir a mesma chamada e sem inventar características da oferta.${productDataNote}
+      answer=`Vou montar uma sequência de três dias com formatos, ganchos e CTAs diferentes: descoberta, informação útil e decisão consciente. Também vou evitar repetir a mesma estrutura entre Instagram e WhatsApp e não vou inventar características da oferta.${productDataNote}
 
 INSTAGRAM — DIA 1 | DESCOBERTA
 Reel (15–20 s)
-Gancho falado: “Antes de escolher qualquer produto, tem uma coisa que vale fazer: olhar além da chamada.”
+Gancho falado: “Você já abriu a página de um produto e ficou sem saber o que olhar primeiro?”
 Cena 1: apareça em vídeo ou use imagens neutras relacionadas ao produto, sem sugerir benefícios não verificados.
 Cena 2: texto na tela: “O que é o ${name}?”
 Cena 3: “Estou reunindo as informações para você consultar com calma. Veja o que a página oficial apresenta.”
-Legenda: “Uma boa escolha começa com informação. Se você está conhecendo o ${name}, consulte a apresentação oficial e confira os detalhes antes de decidir. Salve para consultar depois.”
-Stories: enquete “Você costuma comparar as informações antes de comprar?”; depois, “Hoje o assunto é: o que conferir sobre o ${name}”; finalize com o adesivo de link.
-CTA: “Conheça a apresentação e tire suas próprias conclusões.”
+Legenda: “Nem sempre a primeira chamada mostra tudo. Se você está conhecendo o ${name}, abra a apresentação, leia os detalhes e anote suas dúvidas antes de decidir.”
+Stories: enquete “O que você olha primeiro: conteúdo ou preço?”; em seguida, mostre uma tela com “Hoje vamos conhecer o ${name} sem pressa”; finalize com o adesivo de link.
+CTA: “Abra a apresentação e veja se a proposta faz sentido para você.”
 
 WHATSAPP — DIA 1 | CONVERSA LEVE
-Status: “Dica rápida: antes de comprar, vale conferir direitinho o que a oferta inclui.” / “Estou olhando as informações do ${name}.” / “Se quiser conhecer também, deixei a apresentação aqui: [seu link de afiliada]”.
+Status: “Estou conhecendo uma opção nova: ${name}.” / “Minha dica é olhar os detalhes antes de decidir.” / “Quer conferir também? A apresentação está aqui: [seu link de afiliada]”.
 Mensagem para o grupo: “💜 Pessoal, trouxe uma opção para quem está conhecendo o ${name}. Não vou resumir o que ainda não confirmei; deixo aqui a apresentação para vocês conferirem conteúdo e condições: [seu link de afiliada].”
 
 INSTAGRAM — DIA 2 | CONTEÚDO QUE AJUDA
-Carrossel de 5 slides:
-1. “4 pontos para conferir antes de escolher”
-2. “O que está incluído?” — confira a descrição completa na página oficial.
-3. “Para quem é indicado?” — consulte o público indicado pelo produtor.
-4. “Quanto custa e quais são as condições?” — ${priceReference}.
-5. “Leia os detalhes e veja se combina com o que você procura.”
-Legenda: “Em vez de decidir só pela chamada, confira estes pontos na página oficial do ${name}. Informação clara ajuda você a comparar e escolher com mais segurança. Qual desses pontos você costuma olhar primeiro?”
-Stories: quiz “O que você confere primeiro: conteúdo, preço ou condições?”; compartilhe o carrossel; finalize com o link.
-CTA: “Salve este checklist e consulte a apresentação completa.”
+Carrossel de 5 slides — checklist prático:
+1. “Antes de escolher, confira estes 4 pontos”
+2. “Conteúdo: o que está incluído na oferta?”
+3. “Indicação: para quem o produtor apresenta a oferta?”
+4. “Preço: ${priceReference}”
+5. “Condições: leia as regras e tire suas dúvidas na página oficial.”
+Legenda: “Use este carrossel como checklist ao avaliar o ${name}. As respostas precisam estar na página oficial — assim você compara as informações sem depender apenas da chamada.”
+Stories: transforme cada ponto do carrossel em uma pergunta rápida; no último Story, convide a pessoa a abrir a página oficial pelo link.
+CTA: “Salve o checklist e consulte a oferta com estes pontos em mente.”
 
 WHATSAPP — DIA 2 | RESPOSTA OBJETIVA
 Status: “Está em dúvida sobre o que conferir numa oferta?” / “Olhe conteúdo, indicação, preço e condições — sempre na página oficial.” / “Preço cadastrado: ${priceReference}. Apresentação do ${name}: [seu link de afiliada]”.
 Mensagem para o grupo: “💜 Deixo um checklist para quem está avaliando o ${name}: confira o que está incluído, para quem é indicado e as condições atuais. Preço cadastrado: ${priceReference}. As informações completas estão na página oficial: [seu link de afiliada].”
 
 INSTAGRAM — DIA 3 | DECISÃO SEM PRESSÃO
-Reel curto
-Gancho: “Ainda está avaliando o ${name}? Faça estas três perguntas antes de decidir.”
-Texto/cenas: “Entendi o que está incluído?” / “Conferi preço e condições?” / “Isso corresponde ao que estou procurando?”
-Fechamento: “Se ainda tiver dúvidas, volte à apresentação oficial.”
-Legenda: “Não precisa decidir por impulso. Confira as informações do ${name}, compare com sua necessidade e escolha somente se fizer sentido para você.”
-Stories: caixa de perguntas “Ficou alguma dúvida sobre as informações da oferta?”; responda apenas com dados confirmados; encerre com o link.
-CTA: “Consulte os detalhes e decida no seu tempo.”
+Stories interativos + publicação estática
+Tela 1: “Ainda está avaliando o ${name}?”
+Tela 2: “Você já conferiu o conteúdo, o preço e as condições?”
+Tela 3: enquete “Já conferi tudo” / “Ainda preciso olhar”
+Publicação estática: “Decidir com calma também é uma escolha inteligente.” Na legenda, convide a pessoa a revisar a apresentação oficial, comparar com o que procura e só então decidir.
+Caixa de perguntas nos Stories: “Qual informação ainda falta para você decidir?” Responda apenas com dados confirmados pelo produtor.
+CTA: “Confira o que falta e decida no seu tempo.”
 
 WHATSAPP — DIA 3 | LEMBRETE PESSOAL
 Status: “Passando para deixar o link para quem queria consultar com calma.” / “Confira conteúdo, preço e condições atualizadas do ${name}.” / “Apresentação oficial: [seu link de afiliada]”.
