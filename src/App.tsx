@@ -167,6 +167,7 @@ export default function App(){
   const [generatedArt,setGeneratedArt] = useState('')
   const [artBusy,setArtBusy] = useState(false)
   const [artFormat,setArtFormat] = useState<'feed'|'story'>('feed')
+  const [artLayout,setArtLayout] = useState<'minimal'|'editorial'|'spotlight'>('minimal')
   const [artTitle,setArtTitle] = useState('')
   type AffiliateSale = {id:string;product_id:string|null;product_name:string;platform:'Shopee'|'Infoproduto'|'Outro';sale_amount:number;commission_amount:number;commission_status:'pending'|'paid'|'cancelled';sale_date:string;notes:string|null}
   const [sales,setSales] = useState<AffiliateSale[]>([])
@@ -921,50 +922,61 @@ export default function App(){
       canvas.height=story?1920:1350
       const ctx=canvas.getContext('2d')
       if(!ctx)throw new Error('Seu navegador não conseguiu preparar a imagem.')
-      const w=canvas.width,h=canvas.height
+      const w=canvas.width,h=canvas.height,margin=76
+      const editorial=artLayout==='editorial',spotlight=artLayout==='spotlight'
       const bg=ctx.createLinearGradient(0,0,w,h)
-      bg.addColorStop(0,'#10091f');bg.addColorStop(.55,'#281044');bg.addColorStop(1,'#0b0812')
+      if(editorial){bg.addColorStop(0,'#f6f0e8');bg.addColorStop(1,'#e9ddcf')}
+      else if(spotlight){bg.addColorStop(0,'#171020');bg.addColorStop(.55,'#512078');bg.addColorStop(1,'#170d24')}
+      else{bg.addColorStop(0,'#10091f');bg.addColorStop(.55,'#281044');bg.addColorStop(1,'#0b0812')}
       ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
-      const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
-      glow.addColorStop(0,'rgba(174,91,255,.26)');glow.addColorStop(1,'rgba(174,91,255,0)')
-      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
-      const margin=76
-      ctx.fillStyle='#d9b4ff';ctx.font='bold 25px Arial'
+      if(!editorial){
+        const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
+        glow.addColorStop(0,spotlight?'rgba(255,112,72,.24)':'rgba(174,91,255,.26)');glow.addColorStop(1,'rgba(174,91,255,0)')
+        ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
+      }
+      const ink=editorial?'#30251f':'#ffffff'
+      const muted=editorial?'#76675d':'rgba(255,255,255,.7)'
+      const accent=editorial?'#9b6746':spotlight?'#ff9868':'#a95cff'
       const brand=(workspaceName||'LYNE').toLocaleUpperCase('pt-BR').trim()
+      ctx.fillStyle=editorial?'#76533e':'#d9b4ff';ctx.font='bold 25px Arial'
       ctx.fillText(brand.slice(0,38),margin,story?105:88)
-      ctx.fillStyle='#a96bfa';ctx.fillRect(margin,story?132:112,92,7)
-      ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial'
-      ctx.fillText('OLHA ESSE ACHADINHO',margin,story?245:205)
-      const photoTop=story?310:245, photoHeight=story?720:510, photoWidth=w-margin*2
-      ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
+      ctx.fillStyle=accent;ctx.fillRect(margin,story?132:112,92,7)
+      ctx.fillStyle=ink;ctx.font=editorial?'bold 52px Georgia':'bold 58px Arial'
+      const headline=editorial?'UMA ESCOLHA PARA CONHECER':spotlight?'OFERTA QUE MERECE ATENÇÃO':'OLHA ESSE ACHADINHO'
+      ctx.fillText(headline,margin,story?245:205)
+      const photoTop=story?310:245,photoHeight=story?720:510,photoWidth=w-margin*2
+      ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
       ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(margin,photoTop,photoWidth,photoHeight,30);ctx.fill();ctx.restore()
       if(creatorImage){
         const img=new Image()
         await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('Não foi possível abrir a foto selecionada.'));img.src=creatorImage})
-        const pad=26, maxW=photoWidth-pad*2, maxH=photoHeight-pad*2
+        const pad=26,maxW=photoWidth-pad*2,maxH=photoHeight-pad*2
         const scale=Math.min(maxW/img.width,maxH/img.height)
         const dw=img.width*scale,dh=img.height*scale
         ctx.drawImage(img,margin+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
       }else{
         ctx.fillStyle='#542184';ctx.font='bold 90px Arial';ctx.textAlign='center'
-        ctx.fillText('✦',w/2,photoTop+photoHeight/2)
-        ctx.textAlign='left'
+        ctx.fillText('✦',w/2,photoTop+photoHeight/2);ctx.textAlign='left'
       }
       const titleY=photoTop+photoHeight+(story?120:95)
-      ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial'
+      ctx.fillStyle=ink;ctx.font=editorial?'bold 62px Georgia':'bold 58px Arial'
       const words=productName.split(/\\s+/);let line='',lines:string[]=[]
       for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>photoWidth&&line){lines.push(line);line=word}else line=test}
       if(line)lines.push(line)
       lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,margin,titleY+index*68))
       let detailY=titleY+Math.min(lines.length,2)*68+24
       if(product?.price&&product.price!=='—'&&product.price!=='A definir'){
-        ctx.fillStyle='#e1c2ff';ctx.font='bold 52px Arial';ctx.fillText(product.price,margin,detailY+45);detailY+=90
+        ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(product.price,margin,detailY+45);detailY+=90
       }
       const ctaY=Math.min(detailY+30,h-(story?300:220))
-      ctx.fillStyle='#a95cff';ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,92,22);ctx.fill()
+      if(spotlight){
+        ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,102,18);ctx.fill()
+      }else{
+        ctx.fillStyle=editorial?'#30251f':accent;ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,92,editorial?8:22);ctx.fill()
+      }
       ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.textAlign='center'
-      ctx.fillText('CONFIRA NO LINK',w/2,ctaY+58)
-      ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='22px Arial'
+      ctx.fillText(spotlight?'VEJA OS DETALHES':'CONFIRA NO LINK',w/2,ctaY+(spotlight?63:58))
+      ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='22px Arial'
       ctx.fillText('Consulte preço e condições atualizados no anúncio',margin,h-72)
       setGeneratedArt(canvas.toDataURL('image/png'))
     }catch(error){console.error('Erro ao criar arte:',error);alert(error instanceof Error?error.message:'Não foi possível criar a arte.')}
@@ -1237,6 +1249,8 @@ PERSONALIZAÇÃO E PUBLICAÇÃO
     {active==='Produtos'&&<><div className="welcome-row"><div><div className="eyebrow">CATÁLOGO</div><h1>Seus produtos</h1><p className="subheading">Organize seus links de afiliada e acompanhe suas ofertas.</p></div><button className="primary-btn" onClick={()=>setShowAdd(true)}><Plus size={17}/> Adicionar produto</button></div><div className="panel product-panel"><div className="toolbar"><div className="searchbox"><Search size={17}/><input placeholder="Buscar produto..." value={search} onChange={e=>setSearch(e.target.value)}/></div><select className="field" value={platformFilter} onChange={e=>setPlatformFilter(e.target.value)}><option value="todos">Todas as plataformas</option><option value="shopee">Shopee</option><option value="infoproduto">Infoprodutos</option><option value="outro">Outros</option></select><select className="field" value={categoryFilter} onChange={e=>setCategoryFilter(e.target.value)}><option value="todas">Todas as categorias</option>{categories.map(category=><option key={category} value={category}>{category}</option>)}</select><select className="field" value={statusFilter} onChange={e=>setStatusFilter(e.target.value)}><option value="todos">Todos os status</option><option value="active">Ativos</option><option value="draft">Rascunhos</option><option value="paused">Pausados</option></select><select className="field" value={sortBy} onChange={e=>setSortBy(e.target.value)}><option value="recentes">Mais recentes</option><option value="preco-menor">Menor preço</option><option value="preco-maior">Maior preço</option><option value="comissao-menor">Menor comissão</option><option value="comissao-maior">Maior comissão</option></select><span className="muted small">{productsLoading?'Carregando...':filtered.length+' produtos'}</span></div><div className="table-wrap"><table><thead><tr><th>PRODUTO</th><th>PLATAFORMA</th><th>PREÇO</th><th>COMISSÃO</th><th>STATUS</th><th>AÇÕES</th></tr></thead><tbody>{filtered.map(p=><tr key={p.id}><td><b>{p.name}</b><small>{p.category}</small></td><td><span className="platform">{p.platform}</span></td><td>{money(p.price)}</td><td>{p.commission}</td><td><span className={'pill '+(p.status==='Ativo'?'active':'draft')}>{p.status}</span></td><td><div className="action-buttons"><button className="secondary-btn" onClick={()=>startEdit(p)}><Pencil size={14}/> Editar</button><button className="secondary-btn" onClick={()=>deleteProduct(p)} title="Excluir produto" aria-label={'Excluir '+p.name}><Trash2 size={14}/> Excluir</button></div></td></tr>)}</tbody></table>{filtered.length===0&&<div className="no-results">Nenhum produto encontrado.</div>}</div></div>{showAdd&&<div className="modal-backdrop"><div className="modal"><div className="modal-head"><div><h3>Novo produto</h3><p>Adicione um item ao seu catálogo</p></div><button className="icon-btn" onClick={()=>setShowAdd(false)}><X/></button></div><label>Nome do produto</label><input className="field" value={newName} onChange={e=>setNewName(e.target.value)} placeholder="Ex.: Massageador facial"/><label>Plataforma</label><select className="field" value={newPlatform} onChange={e=>setNewPlatform(e.target.value)}><option value="shopee">Shopee</option><option value="infoproduto">Infoproduto</option><option value="outro">Outro</option></select><label>Categoria (opcional)</label><input className="field" value={newCategory} onChange={e=>setNewCategory(e.target.value)} placeholder="Ex.: Beleza, Casa, Educação..."/><label>Preço (opcional)</label><input className="field" inputMode="decimal" value={newPrice} onChange={e=>setNewPrice(e.target.value)} placeholder="Ex.: 39,90"/><label>Comissão estimada em R$ (opcional)</label><input className="field" inputMode="decimal" value={newCommission} onChange={e=>setNewCommission(e.target.value)} placeholder="Ex.: 8,50"/><label>Link de afiliada (opcional)</label><input className="field" value={affiliateUrl} onChange={e=>setAffiliateUrl(e.target.value)} placeholder="Cole seu link de afiliada"/><div className="modal-actions"><button className="secondary-btn" onClick={()=>setShowAdd(false)}>Cancelar</button><button className="primary-btn" onClick={addProduct}>Salvar produto</button></div></div></div>}{editingProduct&&<div className="modal-backdrop"><div className="modal"><div className="modal-head"><div><h3>Editar produto</h3><p>Atualize as informações do seu catálogo</p></div><button className="icon-btn" onClick={()=>setEditingProduct(null)}><X/></button></div><label>Nome do produto</label><input className="field" value={editName} onChange={e=>setEditName(e.target.value)} placeholder="Nome do produto"/><label>Plataforma</label><select className="field" value={editPlatform} onChange={e=>setEditPlatform(e.target.value)}><option value="shopee">Shopee</option><option value="infoproduto">Infoproduto</option><option value="outro">Outro</option></select><label>Categoria (opcional)</label><input className="field" value={editCategory} onChange={e=>setEditCategory(e.target.value)} placeholder="Ex.: Beleza, Casa, Educação..."/><label>Preço (opcional)</label><input className="field" inputMode="decimal" value={editPrice} onChange={e=>setEditPrice(e.target.value)} placeholder="Ex.: 39,90"/><label>Comissão estimada em R$ (opcional)</label><input className="field" inputMode="decimal" value={editCommission} onChange={e=>setEditCommission(e.target.value)} placeholder="Ex.: 8,50"/><label>Status do produto</label><select className="field" value={editStatus} onChange={e=>setEditStatus(e.target.value)}><option value="draft">Rascunho</option><option value="active">Ativo</option><option value="paused">Pausado</option></select><label>Link de afiliada (opcional)</label><input className="field" value={editAffiliateUrl} onChange={e=>setEditAffiliateUrl(e.target.value)} placeholder="Cole seu link de afiliada"/><div className="modal-actions"><button className="secondary-btn" onClick={()=>setEditingProduct(null)}>Cancelar</button><button className="primary-btn" onClick={saveEdit}>Salvar alterações</button></div></div></div>}</>}
     {active==='Criador de conteúdo'&&<><div className="welcome-row"><div><div className="eyebrow">ESTÚDIO CRIATIVO</div><h1>Criador de conteúdo</h1><p className="subheading">Transforme ideias em textos prontos para divulgar.</p></div></div><div className="panel creator"><div className="creator-title"><div className="ai-orb small-orb"><WandSparkles/></div><div><h3>O que vamos criar hoje?</h3><p>Descreva o produto ou a campanha que deseja divulgar.</p></div></div><div className="creator-product-picker"><label htmlFor="creator-product">Usar produto já cadastrado</label><select id="creator-product" className="field" value={selectedCreatorProduct} onChange={e=>{const id=e.target.value;setSelectedCreatorProduct(id);const product=products.find(item=>item.id===id);if(product){setPrompt([product.name,product.category&&product.category!=='Sem categoria'?'Categoria: '+product.category:'',product.price&&product.price!=='—'?'Preço cadastrado: '+product.price:'',product.commission&&product.commission!=='A definir'?'Comissão estimada: '+product.commission:''].filter(Boolean).join('. '));setCreatorPlatform(product.platform==='Shopee'?'shopee':product.platform==='Infoproduto'?'infoproduto':'outro');setGenerated('');setGeneratedVersions([])}}}><option value="">Escolher um produto cadastrado...</option>{products.map(product=><option key={product.id} value={product.id}>{product.name} · {product.platform}</option>)}</select><p className="creator-product-hint">Ao escolher, a Lyne preenche o texto com os dados disponíveis do cadastro. Você pode editar antes de gerar. As hashtags também consideram o nicho definido em Meu negócio.</p></div><div className="creator-options"><div><label>Plataforma</label><select className="field" value={creatorPlatform} onChange={e=>setCreatorPlatform(e.target.value)}><option value="auto">Detectar automaticamente</option><option value="shopee">Shopee</option><option value="infoproduto">Infoprodutos</option><option value="outro">Outro produto/serviço</option></select></div><div><label>Formato</label><select className="field" value={creatorFormat} onChange={e=>setCreatorFormat(e.target.value)}><option value="auto">Detectar automaticamente</option><option value="instagram">Legenda Instagram</option><option value="reels">Roteiro para Reels</option><option value="stories">Sequência de Stories</option><option value="whatsapp">Mensagem WhatsApp</option></select></div><div><label>Estilo do texto</label><select className="field" value={creatorTone} onChange={e=>setCreatorTone(e.target.value)}><option value="persuasivo">Persuasivo</option><option value="criativo">Criativo</option><option value="urgente">Urgente (sem falsa escassez)</option><option value="profissional">Profissional</option></select></div><div><label>Chamada para ação</label><select className="field" value={creatorCta} onChange={e=>setCreatorCta(e.target.value)}><option value="auto">Automática</option><option value="Clique no link e confira agora! 🔗">Clique no link e confira agora</option><option value="Comente EU QUERO para receber o link! 💬">Comente EU QUERO</option><option value="Me chame no Direct para receber o link! ✉️">Chame no Direct</option><option value="Responda esta mensagem que eu envio o link! 💬">Responder para receber o link</option></select></div></div><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ex.: Divulgue um massageador facial portátil destacando praticidade e benefícios..."/><button className="primary-btn" onClick={()=>createContent()} disabled={generating||!prompt.trim()}><Sparkles size={16}/> {generating?'Criando conteúdo...':'Criar conteúdo'}</button><div className="panel campaign-panel" style={{marginTop:18}}>
 <div className="panel-head"><div><h3><Sparkles size={16}/> Criar arte de divulgação</h3><p>Monte uma imagem pronta para Instagram ou WhatsApp, sem API paga.</p></div></div>
+<label className="account-field-label">Estilo do layout</label>
+<select className="field" value={artLayout} onChange={e=>{setArtLayout(e.target.value as 'minimal'|'editorial'|'spotlight');setGeneratedArt('')}}><option value="minimal">Minimalista · clean e elegante</option><option value="editorial">Editorial · sofisticado</option><option value="spotlight">Destaque · oferta em evidência</option></select>
 <label className="account-field-label">Formato da imagem</label>
 <select className="field" value={artFormat} onChange={e=>{setArtFormat(e.target.value as 'feed'|'story');setGeneratedArt('')}}><option value="feed">Feed do Instagram (1080 × 1350)</option><option value="story">Story / Status (1080 × 1920)</option></select>
 <label className="account-field-label">Nome do produto</label>
