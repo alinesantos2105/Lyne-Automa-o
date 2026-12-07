@@ -167,6 +167,7 @@ export default function App(){
   const [generatedArt,setGeneratedArt] = useState('')
   const [artBusy,setArtBusy] = useState(false)
   const [artFormat,setArtFormat] = useState<'feed'|'story'>('feed')
+  const [artTitle,setArtTitle] = useState('')
   type AffiliateSale = {id:string;product_id:string|null;product_name:string;platform:'Shopee'|'Infoproduto'|'Outro';sale_amount:number;commission_amount:number;commission_status:'pending'|'paid'|'cancelled';sale_date:string;notes:string|null}
   const [sales,setSales] = useState<AffiliateSale[]>([])
   const [salesLoading,setSalesLoading] = useState(false)
@@ -910,8 +911,8 @@ export default function App(){
   }
   const createPromotionalArt=async()=>{
     const product=products.find(item=>item.id===selectedCreatorProduct)
-    const productName=product?.name||prompt.trim().slice(0,70)||'Sua oferta'
-    if(!productName.trim()){alert('Escolha um produto ou informe o nome antes de criar a arte.');return}
+    const productName=(product?.name||artTitle.trim()).trim()
+    if(!productName){alert('Digite o nome do produto ou escolha um produto do catálogo.');return}
     setArtBusy(true)
     try{
       const canvas=document.createElement('canvas')
@@ -922,43 +923,49 @@ export default function App(){
       if(!ctx)throw new Error('Seu navegador não conseguiu preparar a imagem.')
       const w=canvas.width,h=canvas.height
       const bg=ctx.createLinearGradient(0,0,w,h)
-      bg.addColorStop(0,'#10091f');bg.addColorStop(.52,'#32105c');bg.addColorStop(1,'#090711')
+      bg.addColorStop(0,'#10091f');bg.addColorStop(.55,'#281044');bg.addColorStop(1,'#0b0812')
       ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
-      const glow=ctx.createRadialGradient(w*.82,h*.18,10,w*.82,h*.18,w*.72)
-      glow.addColorStop(0,'rgba(190,70,255,.38)');glow.addColorStop(1,'rgba(190,70,255,0)')
+      const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
+      glow.addColorStop(0,'rgba(174,91,255,.26)');glow.addColorStop(1,'rgba(174,91,255,0)')
       ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
-      ctx.strokeStyle='rgba(220,170,255,.22)';ctx.lineWidth=3;ctx.strokeRect(42,42,w-84,h-84)
-      ctx.fillStyle='#e8c7ff';ctx.font='600  thirtypx Arial'.replace('thirty','30');ctx.fillText((workspaceName||'LYNE').toLocaleUpperCase('pt-BR').slice(0,28),86,story?135:115)
-      ctx.fillStyle='#c58cff';ctx.fillRect(86,story?190:165,130,8)
-      const photoTop=story?320:255, photoHeight=story?610:450
+      const margin=76
+      ctx.fillStyle='#d9b4ff';ctx.font='bold 25px Arial'
+      const brand=(workspaceName||'LYNE').toLocaleUpperCase('pt-BR').trim()
+      ctx.fillText(brand.slice(0,38),margin,story?105:88)
+      ctx.fillStyle='#a96bfa';ctx.fillRect(margin,story?132:112,92,7)
+      ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial'
+      ctx.fillText('OLHA ESSE ACHADINHO',margin,story?245:205)
+      const photoTop=story?310:245, photoHeight=story?720:510, photoWidth=w-margin*2
+      ctx.save();ctx.shadowColor='rgba(0,0,0,.28)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(margin,photoTop,photoWidth,photoHeight,30);ctx.fill();ctx.restore()
       if(creatorImage){
         const img=new Image()
         await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('Não foi possível abrir a foto selecionada.'));img.src=creatorImage})
-        const scale=Math.max(900/img.width,photoHeight/img.height)
-        const sw=900/scale,sh=photoHeight/scale,sx=(img.width-sw)/2,sy=(img.height-sh)/2
-        ctx.save();ctx.beginPath();ctx.roundRect(86,photoTop,900,photoHeight,34);ctx.clip()
-        ctx.drawImage(img,sx,sy,sw,sh,86,photoTop,900,photoHeight);ctx.restore()
+        const pad=26, maxW=photoWidth-pad*2, maxH=photoHeight-pad*2
+        const scale=Math.min(maxW/img.width,maxH/img.height)
+        const dw=img.width*scale,dh=img.height*scale
+        ctx.drawImage(img,margin+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
       }else{
-        const card=ctx.createLinearGradient(86,photoTop,986,photoTop+photoHeight)
-        card.addColorStop(0,'#542184');card.addColorStop(1,'#211038')
-        ctx.fillStyle=card;ctx.beginPath();ctx.roundRect(86,photoTop,900,photoHeight,34);ctx.fill()
-        ctx.strokeStyle='rgba(255,255,255,.18)';ctx.lineWidth=2;ctx.stroke()
-        ctx.textAlign='center';ctx.fillStyle='rgba(255,255,255,.9)';ctx.font='bold 82px Arial';ctx.fillText('✦',536,photoTop+photoHeight/2-15)
-        ctx.font='500 32px Arial';ctx.fillStyle='#e6d2f7';ctx.fillText('ADICIONE A FOTO DO PRODUTO',536,photoTop+photoHeight/2+65);ctx.textAlign='left'
+        ctx.fillStyle='#542184';ctx.font='bold 90px Arial';ctx.textAlign='center'
+        ctx.fillText('✦',w/2,photoTop+photoHeight/2)
+        ctx.textAlign='left'
       }
-      const titleTop=photoTop+photoHeight+(story?140:105)
-      ctx.fillStyle='#ffffff';ctx.font='bold 64px Arial'
-      const words=productName.trim().split(/\s+/);let line='',lines:string[]=[]
-      for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>900&&line){lines.push(line);line=word}else line=test}
+      const titleY=photoTop+photoHeight+(story?120:95)
+      ctx.fillStyle='#ffffff';ctx.font='bold 58px Arial'
+      const words=productName.split(/\\s+/);let line='',lines:string[]=[]
+      for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>photoWidth&&line){lines.push(line);line=word}else line=test}
       if(line)lines.push(line)
-      lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,88,titleTop+index*76))
-      let footerY=titleTop+Math.min(lines.length,2)*76+35
+      lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,margin,titleY+index*68))
+      let detailY=titleY+Math.min(lines.length,2)*68+24
       if(product?.price&&product.price!=='—'&&product.price!=='A definir'){
-        ctx.fillStyle='#e7c9ff';ctx.font='bold 58px Arial';ctx.fillText(product.price,88,footerY+55);footerY+=110
+        ctx.fillStyle='#e1c2ff';ctx.font='bold 52px Arial';ctx.fillText(product.price,margin,detailY+45);detailY+=90
       }
-      ctx.fillStyle='#ffffff';ctx.font='600 36px Arial';ctx.fillText('CONHEÇA A OFERTA',88,footerY+25)
-      ctx.fillStyle='#d7b5f5';ctx.font='28px Arial';ctx.fillText('Confira os detalhes no link da publicação',88,footerY+78)
-      ctx.fillStyle='rgba(255,255,255,.6)';ctx.font='22px Arial';ctx.fillText('Confira preço e condições atualizados antes de comprar',88,h-88)
+      const ctaY=Math.min(detailY+30,h-(story?300:220))
+      ctx.fillStyle='#a95cff';ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,92,22);ctx.fill()
+      ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.textAlign='center'
+      ctx.fillText('CONFIRA NO LINK',w/2,ctaY+58)
+      ctx.textAlign='left';ctx.fillStyle='rgba(255,255,255,.65)';ctx.font='22px Arial'
+      ctx.fillText('Consulte preço e condições atualizados no anúncio',margin,h-72)
       setGeneratedArt(canvas.toDataURL('image/png'))
     }catch(error){console.error('Erro ao criar arte:',error);alert(error instanceof Error?error.message:'Não foi possível criar a arte.')}
     finally{setArtBusy(false)}
@@ -1232,7 +1239,7 @@ PERSONALIZAÇÃO E PUBLICAÇÃO
 <div className="panel-head"><div><h3><Sparkles size={16}/> Criar arte de divulgação</h3><p>Monte uma imagem pronta para Instagram ou WhatsApp, sem API paga.</p></div></div>
 <label className="account-field-label">Formato da imagem</label>
 <select className="field" value={artFormat} onChange={e=>{setArtFormat(e.target.value as 'feed'|'story');setGeneratedArt('')}}><option value="feed">Feed do Instagram (1080 × 1350)</option><option value="story">Story / Status (1080 × 1920)</option></select>
-<label className="account-field-label">Foto do produto (opcional)</label>
+<label className="account-field-label">Nome do produto</label>\n<input className="field" value={artTitle} onChange={e=>setArtTitle(e.target.value)} placeholder="Digite o nome ou selecione no catálogo" />\n<label className="account-field-label">Foto do produto (opcional)</label>
 <input className="field" type="file" accept="image/*" onChange={e=>loadCreatorImage(e.target.files?.[0])}/>
 <p className="creator-product-hint">Se não enviar uma foto, a Lyne cria uma arte tipográfica com o nome e o preço cadastrados. A imagem fica no seu dispositivo e não é enviada ao servidor.</p>
 {creatorImage&&<div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14}}><img src={creatorImage} alt="Foto selecionada para a arte" style={{width:76,height:76,objectFit:'cover',borderRadius:12}}/><button className="secondary-btn" onClick={()=>{setCreatorImage('');setGeneratedArt('')}}>Remover foto</button></div>}
