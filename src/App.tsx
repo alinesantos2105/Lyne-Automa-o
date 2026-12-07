@@ -1038,6 +1038,7 @@ export default function App(){
     let answer=''
     if(asksPlatformAdaptation){
       const name=previousProduct?.name||'o produto'
+      const priceReference=previousProduct?.price&&previousProduct.price!=='—'?`${previousProduct.price} (preço cadastrado como referência; confirme o valor e as condições atuais na página oficial)`:'consulte o preço e as condições atuais na página oficial'
       const productDataNote=previousProduct?`\n\nCONTEXTO DISPONÍVEL NO CATÁLOGO\n- Produto: ${previousProduct.name}\n- Categoria cadastrada: ${previousProduct.category||'não informada'}\n- Plataforma: ${previousProduct.platform}\n- Preço cadastrado: ${previousProduct.price&&previousProduct.price!=='—'?previousProduct.price:'não informado'}\n- Comissão estimada (dado interno; não incluir no conteúdo para compradores): ${previousProduct.commission&&previousProduct.commission!=='A definir'?previousProduct.commission:'não informada'}\n- Link de afiliada cadastrado: ${previousProduct.affiliateUrl?.trim()||'não cadastrado'}\nSe houver link cadastrado, inclua o endereço completo diretamente nos CTAs e nas mensagens de Status/grupo. O preço cadastrado é apenas referência; oriente a conferir valor e condições atuais na página oficial.\nUse a categoria apenas como contexto amplo. Ela não comprova benefícios, ingredientes, resultados, público indicado ou características específicas. Para afirmar esses detalhes, consulte a página oficial.`:'\n\nNenhum produto específico foi identificado no catálogo. Selecione ou mencione o produto para personalizar o conteúdo.'
       answer=`Vou trabalhar com três ângulos diferentes para ${name}: descoberta, informação útil e decisão consciente. Assim, cada publicação terá uma função própria — sem repetir a mesma chamada e sem inventar características da oferta.${productDataNote}
 
@@ -1060,15 +1061,15 @@ Carrossel de 5 slides:
 1. “4 pontos para conferir antes de escolher”
 2. “O que está incluído?” — confira a descrição completa na página oficial.
 3. “Para quem é indicado?” — consulte o público indicado pelo produtor.
-4. “Quanto custa e quais são as condições?” — consulte os valores e as condições atualizadas na página oficial.
+4. “Quanto custa e quais são as condições?” — ${priceReference}.
 5. “Leia os detalhes e veja se combina com o que você procura.”
 Legenda: “Em vez de decidir só pela chamada, confira estes pontos na página oficial do ${name}. Informação clara ajuda você a comparar e escolher com mais segurança. Qual desses pontos você costuma olhar primeiro?”
 Stories: quiz “O que você confere primeiro: conteúdo, preço ou condições?”; compartilhe o carrossel; finalize com o link.
 CTA: “Salve este checklist e consulte a apresentação completa.”
 
 WHATSAPP — DIA 2 | RESPOSTA OBJETIVA
-Status: “Está em dúvida sobre o que conferir numa oferta?” / “Olhe conteúdo, indicação, preço e condições — sempre na página oficial.” / “Aqui está a apresentação do ${name}: [seu link de afiliada]”.
-Mensagem para o grupo: “💜 Deixo um checklist para quem está avaliando o ${name}: confira o que está incluído, para quem é indicado e as condições atuais. As informações completas estão na página oficial: [seu link de afiliada].”
+Status: “Está em dúvida sobre o que conferir numa oferta?” / “Olhe conteúdo, indicação, preço e condições — sempre na página oficial.” / “Preço cadastrado: ${priceReference}. Apresentação do ${name}: [seu link de afiliada]”.
+Mensagem para o grupo: “💜 Deixo um checklist para quem está avaliando o ${name}: confira o que está incluído, para quem é indicado e as condições atuais. Preço cadastrado: ${priceReference}. As informações completas estão na página oficial: [seu link de afiliada].”
 
 INSTAGRAM — DIA 3 | DECISÃO SEM PRESSÃO
 Reel curto
