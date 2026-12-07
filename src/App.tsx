@@ -1239,7 +1239,9 @@ PERSONALIZAÇÃO E PUBLICAÇÃO
 <div className="panel-head"><div><h3><Sparkles size={16}/> Criar arte de divulgação</h3><p>Monte uma imagem pronta para Instagram ou WhatsApp, sem API paga.</p></div></div>
 <label className="account-field-label">Formato da imagem</label>
 <select className="field" value={artFormat} onChange={e=>{setArtFormat(e.target.value as 'feed'|'story');setGeneratedArt('')}}><option value="feed">Feed do Instagram (1080 × 1350)</option><option value="story">Story / Status (1080 × 1920)</option></select>
-<label className="account-field-label">Nome do produto</label>\n<input className="field" value={artTitle} onChange={e=>setArtTitle(e.target.value)} placeholder="Digite o nome ou selecione no catálogo" />\n<label className="account-field-label">Foto do produto (opcional)</label>
+<label className="account-field-label">Nome do produto</label>
+<input className="field" value={artTitle} onChange={e=>setArtTitle(e.target.value)} placeholder="Digite o nome ou selecione no catálogo" />
+<label className="account-field-label">Foto do produto (opcional)</label>
 <input className="field" type="file" accept="image/*" onChange={e=>loadCreatorImage(e.target.files?.[0])}/>
 <p className="creator-product-hint">Se não enviar uma foto, a Lyne cria uma arte tipográfica com o nome e o preço cadastrados. A imagem fica no seu dispositivo e não é enviada ao servidor.</p>
 {creatorImage&&<div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14}}><img src={creatorImage} alt="Foto selecionada para a arte" style={{width:76,height:76,objectFit:'cover',borderRadius:12}}/><button className="secondary-btn" onClick={()=>{setCreatorImage('');setGeneratedArt('')}}>Remover foto</button></div>}
