@@ -960,7 +960,7 @@ export default function App(){
       }
       const titleY=photoTop+photoHeight+(story?120:95)
       ctx.fillStyle=ink;ctx.font=editorial?'bold 62px Georgia':'bold 58px Arial'
-      const words=productName.split(/\\s+/);let line='',lines:string[]=[]
+      const words=productName.split(/\s+/);let line='',lines:string[]=[]
       for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>photoWidth&&line){lines.push(line);line=word}else line=test}
       if(line)lines.push(line)
       lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,margin,titleY+index*68))
