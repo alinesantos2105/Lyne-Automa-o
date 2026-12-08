@@ -926,27 +926,50 @@ export default function App(){
       if(!ctx)throw new Error('Seu navegador não conseguiu preparar a imagem.')
       const w=canvas.width,h=canvas.height,margin=76
       const editorial=artLayout==='editorial',spotlight=artLayout==='spotlight'
+      const category=(product?.category||'').toLocaleLowerCase('pt-BR')
+      const theme=/(beleza|maqui|cosm|skin|cabelo|perfum)/.test(category)
+        ?{start:'#28101f',middle:'#71334f',end:'#180d1c',accent:'#f0a6c5',label:'BELEZA & CUIDADO'}
+        :/(moda|acess|roupa|calçado|bolsa)/.test(category)
+        ?{start:'#241b20',middle:'#76515c',end:'#171017',accent:'#e8bd9a',label:'MODA & ESTILO'}
+        :/(casa|cozinha|decora|organiza|utilidade)/.test(category)
+        ?{start:'#102526',middle:'#27645f',end:'#0b1719',accent:'#8ed2bd',label:'CASA & ROTINA'}
+        :/(fitness|saúde|esport|bem-estar|nutri)/.test(category)
+        ?{start:'#14271f',middle:'#35664b',end:'#0b1714',accent:'#b6dc8b',label:'BEM-ESTAR & ROTINA'}
+        :/(infoproduto|digital|curso|e-book|ebook)/.test(category)
+        ?{start:'#171b32',middle:'#3d4d79',end:'#101326',accent:'#a9c5ff',label:'CONTEÚDO DIGITAL'}
+        :{start:'#10091f',middle:'#281044',end:'#0b0812',accent:'#b78aff',label:category?category.toLocaleUpperCase('pt-BR').slice(0,28):'ACHADINHO EM DESTAQUE'}
       const bg=ctx.createLinearGradient(0,0,w,h)
       if(editorial){bg.addColorStop(0,'#f6f0e8');bg.addColorStop(1,'#e9ddcf')}
-      else if(spotlight){bg.addColorStop(0,'#171020');bg.addColorStop(.55,'#512078');bg.addColorStop(1,'#170d24')}
-      else{bg.addColorStop(0,'#10091f');bg.addColorStop(.55,'#281044');bg.addColorStop(1,'#0b0812')}
+      else if(spotlight){bg.addColorStop(0,'#171020');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#170d24')}
+      else{bg.addColorStop(0,theme.start);bg.addColorStop(.55,theme.middle);bg.addColorStop(1,theme.end)}
       ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
       if(!editorial){
         const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
-        glow.addColorStop(0,spotlight?'rgba(255,112,72,.24)':'rgba(174,91,255,.26)');glow.addColorStop(1,'rgba(174,91,255,0)')
+        glow.addColorStop(0,spotlight?'rgba(255,255,255,.17)':'rgba(255,255,255,.16)');glow.addColorStop(1,'rgba(255,255,255,0)')
         ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
+        ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle=theme.accent;ctx.lineWidth=3
+        ctx.beginPath();ctx.arc(w-70,story?430:330,170,Math.PI*.15,Math.PI*1.35);ctx.stroke()
+        ctx.beginPath();ctx.arc(80,h-180,110,Math.PI*1.1,Math.PI*1.9);ctx.stroke()
+        ctx.restore()
       }
       const ink=editorial?'#30251f':'#ffffff'
       const muted=editorial?'#76675d':'rgba(255,255,255,.7)'
-      const accent=editorial?'#9b6746':spotlight?'#ff9868':'#a95cff'
+      const accent=editorial?'#9b6746':spotlight?'#ff9868':theme.accent
       const brand=(workspaceName||'LYNE').toLocaleUpperCase('pt-BR').trim()
-      ctx.fillStyle=editorial?'#76533e':'#d9b4ff';ctx.font='bold 25px Arial'
+      ctx.fillStyle=editorial?'#76533e':theme.accent;ctx.font='bold 25px Arial'
       ctx.fillText(brand.slice(0,38),margin,story?105:88)
       ctx.fillStyle=accent;ctx.fillRect(margin,story?132:112,92,7)
+      const tagY=story?190:164
+      ctx.font='bold 20px Arial'
+      const tagWidth=ctx.measureText(theme.label).width+38
+      ctx.fillStyle=editorial?'rgba(155,103,70,.13)':'rgba(255,255,255,.12)'
+      ctx.beginPath();ctx.roundRect(margin,tagY,tagWidth,42,18);ctx.fill()
+      ctx.fillStyle=editorial?'#76533e':theme.accent
+      ctx.fillText(theme.label,margin+19,tagY+28)
       ctx.fillStyle=ink;ctx.font=editorial?'bold 52px Georgia':'bold 58px Arial'
-      const headline=editorial?'UMA ESCOLHA PARA CONHECER':spotlight?'OFERTA QUE MERECE ATENÇÃO':'OLHA ESSE ACHADINHO'
-      ctx.fillText(headline,margin,story?245:205)
-      const photoTop=story?310:245,photoHeight=story?720:510,photoWidth=w-margin*2
+      const headline=editorial?'UMA ESCOLHA PARA CONHECER':spotlight?'OFERTA QUE MERECE ATENÇÃO': 'UM ACHADO PARA CONHECER'
+      ctx.fillText(headline,margin,story?300:260)
+      const photoTop=story?360:310,photoHeight=story?700:470,photoWidth=w-margin*2
       ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
       ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(margin,photoTop,photoWidth,photoHeight,30);ctx.fill();ctx.restore()
       if(creatorImage){
@@ -957,20 +980,21 @@ export default function App(){
         const dw=img.width*scale,dh=img.height*scale
         ctx.drawImage(img,margin+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
       }else{
-        ctx.fillStyle='#542184';ctx.font='bold 90px Arial';ctx.textAlign='center'
-        ctx.fillText('✦',w/2,photoTop+photoHeight/2);ctx.textAlign='left'
+        ctx.fillStyle=theme.middle;ctx.font='bold 90px Arial';ctx.textAlign='center'
+        ctx.fillText('✦',w/2,photoTop+photoHeight/2)
+        ctx.textAlign='left'
       }
-      const titleY=photoTop+photoHeight+(story?120:95)
+      const titleY=photoTop+photoHeight+(story?105:85)
       ctx.fillStyle=ink;ctx.font=editorial?'bold 62px Georgia':'bold 58px Arial'
       const words=productName.split(/\s+/);let line='',lines:string[]=[]
       for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>photoWidth&&line){lines.push(line);line=word}else line=test}
       if(line)lines.push(line)
       lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,margin,titleY+index*68))
-      let detailY=titleY+Math.min(lines.length,2)*68+24
+      let detailY=titleY+Math.min(lines.length,2)*68+20
       if(product?.price&&product.price!=='—'&&product.price!=='A definir'){
-        ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(product.price,margin,detailY+45);detailY+=90
+        ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(product.price,margin,detailY+45);detailY+=82
       }
-      const ctaY=Math.min(detailY+30,h-(story?300:220))
+      const ctaY=Math.min(detailY+24,h-(story?300:220))
       if(spotlight){
         ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,102,18);ctx.fill()
       }else{
@@ -984,7 +1008,6 @@ export default function App(){
     }catch(error){console.error('Erro ao criar arte:',error);alert(error instanceof Error?error.message:'Não foi possível criar a arte.')}
     finally{setArtBusy(false)}
   }
-
   const createAiPromotionalArt=async()=>{
     const product=products.find(item=>item.id===selectedCreatorProduct)
     const productName=(product?.name||artTitle.trim()).trim()
