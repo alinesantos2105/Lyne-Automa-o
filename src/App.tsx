@@ -169,7 +169,7 @@ export default function App(){
   const [aiArtBusy,setAiArtBusy] = useState(false)
   const [aiArtMessage,setAiArtMessage] = useState('')
   const [artFormat,setArtFormat] = useState<'feed'|'story'>('feed')
-  const [artLayout,setArtLayout] = useState<'minimal'|'editorial'|'spotlight'>('minimal')
+  const [artLayout,setArtLayout] = useState<'minimal'|'editorial'|'spotlight'|'showcase'|'collage'>('minimal')
   const [artTitle,setArtTitle] = useState('')
   type AffiliateSale = {id:string;product_id:string|null;product_name:string;platform:'Shopee'|'Infoproduto'|'Outro';sale_amount:number;commission_amount:number;commission_status:'pending'|'paid'|'cancelled';sale_date:string;notes:string|null}
   const [sales,setSales] = useState<AffiliateSale[]>([])
@@ -925,7 +925,7 @@ export default function App(){
       const ctx=canvas.getContext('2d')
       if(!ctx)throw new Error('Seu navegador não conseguiu preparar a imagem.')
       const w=canvas.width,h=canvas.height,margin=76
-      const editorial=artLayout==='editorial',spotlight=artLayout==='spotlight'
+      const editorial=artLayout==='editorial',spotlight=artLayout==='spotlight',showcase=artLayout==='showcase',collage=artLayout==='collage'
       const category=(product?.category||'').toLocaleLowerCase('pt-BR')
       const theme=/(beleza|maqui|cosm|skin|cabelo|perfum)/.test(category)
         ?{start:'#28101f',middle:'#71334f',end:'#180d1c',accent:'#f0a6c5',label:'BELEZA & CUIDADO'}
@@ -939,11 +939,13 @@ export default function App(){
         ?{start:'#171b32',middle:'#3d4d79',end:'#101326',accent:'#a9c5ff',label:'CONTEÚDO DIGITAL'}
         :{start:'#10091f',middle:'#281044',end:'#0b0812',accent:'#b78aff',label:category?category.toLocaleUpperCase('pt-BR').slice(0,28):'ACHADINHO EM DESTAQUE'}
       const bg=ctx.createLinearGradient(0,0,w,h)
-      if(editorial){bg.addColorStop(0,'#f6f0e8');bg.addColorStop(1,'#e9ddcf')}
+      if(editorial||showcase){bg.addColorStop(0,showcase?'#f3e8dc':'#f6f0e8');bg.addColorStop(1,showcase?'#d8e2d7':'#e9ddcf')}
       else if(spotlight){bg.addColorStop(0,'#171020');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#170d24')}
+      else if(collage){bg.addColorStop(0,'#24143a');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#11101d')}
       else{bg.addColorStop(0,theme.start);bg.addColorStop(.55,theme.middle);bg.addColorStop(1,theme.end)}
       ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
-      if(!editorial){
+      if(showcase||collage){ctx.save();ctx.globalAlpha=.2;ctx.fillStyle=showcase?'#b87852':theme.accent;ctx.beginPath();ctx.arc(w*.86,h*.24,190,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.14;ctx.beginPath();ctx.arc(w*.12,h*.72,145,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=showcase?'#9b6746':theme.accent;ctx.lineWidth=5;ctx.beginPath();ctx.arc(w*.84,h*.25,245,Math.PI*.15,Math.PI*1.35);ctx.stroke();ctx.restore()}
+      if(!editorial&&!showcase){
         const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
         glow.addColorStop(0,spotlight?'rgba(255,255,255,.17)':'rgba(255,255,255,.16)');glow.addColorStop(1,'rgba(255,255,255,0)')
         ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
@@ -952,22 +954,22 @@ export default function App(){
         ctx.beginPath();ctx.arc(80,h-180,110,Math.PI*1.1,Math.PI*1.9);ctx.stroke()
         ctx.restore()
       }
-      const ink=editorial?'#30251f':'#ffffff'
-      const muted=editorial?'#76675d':'rgba(255,255,255,.7)'
-      const accent=editorial?'#9b6746':spotlight?'#ff9868':theme.accent
+      const ink=editorial||showcase?'#30251f':'#ffffff'
+      const muted=editorial||showcase?'#76675d':'rgba(255,255,255,.7)'
+      const accent=editorial||showcase?'#9b6746':spotlight?'#ff9868':theme.accent
       const brand=(workspaceName||'LYNE').toLocaleUpperCase('pt-BR').trim()
-      ctx.fillStyle=editorial?'#76533e':theme.accent;ctx.font='bold 25px Arial'
+      ctx.fillStyle=editorial||showcase?'#76533e':theme.accent;ctx.font='bold 25px Arial'
       ctx.fillText(brand.slice(0,38),margin,story?105:88)
       ctx.fillStyle=accent;ctx.fillRect(margin,story?132:112,92,7)
       const tagY=story?190:164
       ctx.font='bold 20px Arial'
       const tagWidth=ctx.measureText(theme.label).width+38
-      ctx.fillStyle=editorial?'rgba(155,103,70,.13)':'rgba(255,255,255,.12)'
+      ctx.fillStyle=editorial||showcase?'rgba(155,103,70,.13)':'rgba(255,255,255,.12)'
       ctx.beginPath();ctx.roundRect(margin,tagY,tagWidth,42,18);ctx.fill()
-      ctx.fillStyle=editorial?'#76533e':theme.accent
+      ctx.fillStyle=editorial||showcase?'#76533e':theme.accent
       ctx.fillText(theme.label,margin+19,tagY+28)
       ctx.fillStyle=ink;ctx.font=editorial?'bold 52px Georgia':'bold 58px Arial'
-      const headline=editorial?'UMA ESCOLHA PARA CONHECER':spotlight?'OFERTA QUE MERECE ATENÇÃO': 'UM ACHADO PARA CONHECER'
+      const headline=editorial||showcase?'UMA ESCOLHA PARA CONHECER':spotlight?'OFERTA QUE MERECE ATENÇÃO':collage?'SEU PRÓXIMO ACHADO':'UM ACHADO PARA CONHECER'
       ctx.fillText(headline,margin,story?300:260)
       const photoTop=story?360:310,photoHeight=story?700:470,photoWidth=w-margin*2
       ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
@@ -1297,7 +1299,7 @@ PERSONALIZAÇÃO E PUBLICAÇÃO
     {active==='Criador de conteúdo'&&<><div className="welcome-row"><div><div className="eyebrow">ESTÚDIO CRIATIVO</div><h1>Criador de conteúdo</h1><p className="subheading">Transforme ideias em textos prontos para divulgar.</p></div></div><div className="panel creator"><div className="creator-title"><div className="ai-orb small-orb"><WandSparkles/></div><div><h3>O que vamos criar hoje?</h3><p>Descreva o produto ou a campanha que deseja divulgar.</p></div></div><div className="creator-product-picker"><label htmlFor="creator-product">Usar produto já cadastrado</label><select id="creator-product" className="field" value={selectedCreatorProduct} onChange={e=>{const id=e.target.value;setSelectedCreatorProduct(id);const product=products.find(item=>item.id===id);if(product){setPrompt([product.name,product.category&&product.category!=='Sem categoria'?'Categoria: '+product.category:'',product.price&&product.price!=='—'?'Preço cadastrado: '+product.price:'',product.commission&&product.commission!=='A definir'?'Comissão estimada: '+product.commission:''].filter(Boolean).join('. '));setCreatorPlatform(product.platform==='Shopee'?'shopee':product.platform==='Infoproduto'?'infoproduto':'outro');setGenerated('');setGeneratedVersions([])}}}><option value="">Escolher um produto cadastrado...</option>{products.map(product=><option key={product.id} value={product.id}>{product.name} · {product.platform}</option>)}</select><p className="creator-product-hint">Ao escolher, a Lyne preenche o texto com os dados disponíveis do cadastro. Você pode editar antes de gerar. As hashtags também consideram o nicho definido em Meu negócio.</p></div><div className="creator-options"><div><label>Plataforma</label><select className="field" value={creatorPlatform} onChange={e=>setCreatorPlatform(e.target.value)}><option value="auto">Detectar automaticamente</option><option value="shopee">Shopee</option><option value="infoproduto">Infoprodutos</option><option value="outro">Outro produto/serviço</option></select></div><div><label>Formato</label><select className="field" value={creatorFormat} onChange={e=>setCreatorFormat(e.target.value)}><option value="auto">Detectar automaticamente</option><option value="instagram">Legenda Instagram</option><option value="reels">Roteiro para Reels</option><option value="stories">Sequência de Stories</option><option value="whatsapp">Mensagem WhatsApp</option></select></div><div><label>Estilo do texto</label><select className="field" value={creatorTone} onChange={e=>setCreatorTone(e.target.value)}><option value="persuasivo">Persuasivo</option><option value="criativo">Criativo</option><option value="urgente">Urgente (sem falsa escassez)</option><option value="profissional">Profissional</option></select></div><div><label>Chamada para ação</label><select className="field" value={creatorCta} onChange={e=>setCreatorCta(e.target.value)}><option value="auto">Automática</option><option value="Clique no link e confira agora! 🔗">Clique no link e confira agora</option><option value="Comente EU QUERO para receber o link! 💬">Comente EU QUERO</option><option value="Me chame no Direct para receber o link! ✉️">Chame no Direct</option><option value="Responda esta mensagem que eu envio o link! 💬">Responder para receber o link</option></select></div></div><textarea value={prompt} onChange={e=>setPrompt(e.target.value)} placeholder="Ex.: Divulgue um massageador facial portátil destacando praticidade e benefícios..."/><button className="primary-btn" onClick={()=>createContent()} disabled={generating||!prompt.trim()}><Sparkles size={16}/> {generating?'Criando conteúdo...':'Criar conteúdo'}</button><div className="panel campaign-panel" style={{marginTop:18}}>
 <div className="panel-head"><div><h3><Sparkles size={16}/> Criar arte de divulgação</h3><p>Monte uma imagem pronta para Instagram ou WhatsApp, sem API paga.</p></div></div>
 <label className="account-field-label">Estilo do layout</label>
-<select className="field" value={artLayout} onChange={e=>{setArtLayout(e.target.value as 'minimal'|'editorial'|'spotlight');setGeneratedArt('')}}><option value="minimal">Minimalista · clean e elegante</option><option value="editorial">Editorial · sofisticado</option><option value="spotlight">Destaque · oferta em evidência</option></select>
+<select className="field" value={artLayout} onChange={e=>{setArtLayout(e.target.value as 'minimal'|'editorial'|'spotlight'|'showcase'|'collage');setGeneratedArt('')}}><option value="minimal">Minimalista · clean e elegante</option><option value="editorial">Editorial · sofisticado</option><option value="spotlight">Destaque · oferta em evidência</option><option value="showcase">Vitrine · tons suaves e formas orgânicas</option><option value="collage">Composição · camadas e elementos gráficos</option></select>
 <label className="account-field-label">Formato da imagem</label>
 <select className="field" value={artFormat} onChange={e=>{setArtFormat(e.target.value as 'feed'|'story');setGeneratedArt('')}}><option value="feed">Feed do Instagram (1080 × 1350)</option><option value="story">Story / Status (1080 × 1920)</option></select>
 <label className="account-field-label">Nome do produto</label>
