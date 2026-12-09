@@ -170,6 +170,8 @@ export default function App(){
   const [aiArtMessage,setAiArtMessage] = useState('')
   const [artFormat,setArtFormat] = useState<'feed'|'story'>('feed')
   const [artLayout,setArtLayout] = useState<'minimal'|'editorial'|'spotlight'|'showcase'|'collage'>('minimal')
+  const [artImageFit,setArtImageFit] = useState<'cover'|'contain'>('cover')
+  const [artImageZoom,setArtImageZoom] = useState(1)
   const [artTitle,setArtTitle] = useState('')
   type AffiliateSale = {id:string;product_id:string|null;product_name:string;platform:'Shopee'|'Infoproduto'|'Outro';sale_amount:number;commission_amount:number;commission_status:'pending'|'paid'|'cancelled';sale_date:string;notes:string|null}
   const [sales,setSales] = useState<AffiliateSale[]>([])
@@ -978,9 +980,17 @@ export default function App(){
         const img=new Image()
         await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('Não foi possível abrir a foto selecionada.'));img.src=creatorImage})
         const pad=26,maxW=photoWidth-pad*2,maxH=photoHeight-pad*2
-        const scale=Math.min(maxW/img.width,maxH/img.height)
-        const dw=img.width*scale,dh=img.height*scale
-        ctx.drawImage(img,margin+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
+        if(artImageFit==='cover'){
+          const scale=Math.max(maxW/img.width,maxH/img.height)*artImageZoom
+          const dw=img.width*scale,dh=img.height*scale
+          ctx.save();ctx.beginPath();ctx.roundRect(margin+pad,photoTop+pad,maxW,maxH,18);ctx.clip()
+          ctx.drawImage(img,margin+pad+(maxW-dw)/2,photoTop+pad+(maxH-dh)/2,dw,dh)
+          ctx.restore()
+        }else{
+          const scale=Math.min(maxW/img.width,maxH/img.height)
+          const dw=img.width*scale,dh=img.height*scale
+          ctx.drawImage(img,margin+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
+        }
       }else{
         ctx.fillStyle=theme.middle;ctx.font='bold 90px Arial';ctx.textAlign='center'
         ctx.fillText('✦',w/2,photoTop+photoHeight/2)
@@ -1305,8 +1315,13 @@ PERSONALIZAÇÃO E PUBLICAÇÃO
 <label className="account-field-label">Nome do produto</label>
 <input className="field" value={artTitle} onChange={e=>setArtTitle(e.target.value)} placeholder="Digite o nome ou selecione no catálogo" />
 <label className="account-field-label">Foto do produto (opcional)</label>
-<input className="field" type="file" accept="image/*" onChange={e=>loadCreatorImage(e.target.files?.[0])}/>
-<p className="creator-product-hint">Se não enviar uma foto, a Lyne cria uma arte tipográfica com o nome e o preço cadastrados. A imagem fica no seu dispositivo e não é enviada ao servidor.</p><p className="creator-product-hint">O modo “Gerar cenário com IA” cria uma imagem nova e pode consumir créditos da API. A cobrança só acontece quando você toca nesse botão; a chave fica protegida no servidor.</p>{aiArtMessage&&<p className="creator-product-hint" role="status">{aiArtMessage}</p>}
+<input className="field" type="file" accept="image/*" onChange={e=>{loadCreatorImage(e.target.files?.[0]);setArtImageZoom(1)}}/>
+{creatorImage&&<><label className="account-field-label">Enquadramento da foto</label>
+<select className="field" value={artImageFit} onChange={e=>{setArtImageFit(e.target.value as 'cover'|'contain');setGeneratedArt('')}}><option value="cover">Destacar produto · preencher quadro e recortar bordas</option><option value="contain">Mostrar imagem inteira · sem recorte</option></select>
+{artImageFit==='cover'&&<><label className="account-field-label">Zoom da foto: {artImageZoom.toFixed(1)}×</label>
+<input className="field" type="range" min="1" max="2.5" step="0.1" value={artImageZoom} onChange={e=>{setArtImageZoom(Number(e.target.value));setGeneratedArt('')}}/></>}</>}
+<p className="creator-product-hint">Dica: para prints de sites, use “Destacar produto”. Para fotos já recortadas, escolha “Mostrar imagem inteira”. A imagem fica no seu dispositivo e não é enviada ao servidor.</p>
+<p className="creator-product-hint">Se não enviar uma foto, a Lyne cria uma arte tipográfica com o nome e o preço cadastrados. O modo “Gerar cenário com IA” pode consumir créditos da API.</p><p className="creator-product-hint">O modo “Gerar cenário com IA” cria uma imagem nova e pode consumir créditos da API. A cobrança só acontece quando você toca nesse botão; a chave fica protegida no servidor.</p>{aiArtMessage&&<p className="creator-product-hint" role="status">{aiArtMessage}</p>}
 {creatorImage&&<div style={{display:'flex',alignItems:'center',gap:12,marginBottom:14}}><img src={creatorImage} alt="Foto selecionada para a arte" style={{width:76,height:76,objectFit:'cover',borderRadius:12}}/><button className="secondary-btn" onClick={()=>{setCreatorImage('');setGeneratedArt('')}}>Remover foto</button></div>}
 <div style={{display:'flex',gap:10,flexWrap:'wrap'}}><button className="primary-btn" onClick={createPromotionalArt} disabled={artBusy}><WandSparkles size={16}/>{artBusy?'Criando arte...':'Criar imagem'}</button><button className="secondary-btn" onClick={createAiPromotionalArt} disabled={aiArtBusy||artBusy}><Sparkles size={15}/>{aiArtBusy?'Gerando com IA...':'Gerar cenário com IA'}</button>{generatedArt&&<button className="secondary-btn" onClick={downloadPromotionalArt}><Save size={15}/> Baixar PNG</button>}</div>
 {generatedArt&&<div style={{marginTop:16}}><img src={generatedArt} alt="Prévia da arte de divulgação criada pela Lyne" style={{display:'block',width:'100%',maxWidth:440,height:'auto',margin:'0 auto',borderRadius:16,border:'1px solid rgba(190,140,255,.25)'}}/><p className="creator-product-hint">Prévia da arte. Revise o nome, o preço e a foto antes de publicar.</p></div>}
