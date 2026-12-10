@@ -998,9 +998,18 @@ export default function App(){
       ctx.fillStyle=ink;ctx.font=editorial?'bold 52px Georgia':'bold 58px Arial'
       const headline=editorial?'UMA ESCOLHA PARA CONHECER':showcase?'DESTAQUE DA CATEGORIA':spotlight?'OFERTA QUE MERECE ATENÇÃO':collage?'SEU PRÓXIMO ACHADO':'UM ACHADO PARA CONHECER'
       ctx.fillText(headline,margin,story?300:260)
-      const photoTop=story?360:310,photoHeight=story?700:470,photoWidth=w-margin*2
+      // Composição e proporção da foto variam conforme o nicho do produto.
+      const categoryKind=/(beleza|maqui|cosm|skin|cabelo|perfum|facial|massageador)/.test(visualCategory)?'beauty'
+        :/(moda|acess|roupa|calç|bolsa|vestido|sapato|tênis)/.test(visualCategory)?'fashion'
+        :/(casa|cozinha|decora|organiza|utilidade|lar|vaso|planta)/.test(visualCategory)?'home'
+        :/(fitness|saúde|esport|bem-estar|nutri|academia)/.test(visualCategory)?'fitness'
+        :/(infoproduto|digital|curso|e-book|ebook|educa)/.test(visualCategory)?'digital':'general'
+      const photoWidth=categoryKind==='beauty'?w-margin*2-260:categoryKind==='home'?w-margin*2-150:categoryKind==='digital'?w-margin*2-190:w-margin*2
+      const photoHeight=categoryKind==='beauty'?(story?690:570):categoryKind==='home'?(story?620:520):categoryKind==='fitness'?(story?540:400):categoryKind==='digital'?(story?600:490):(story?700:500)
+      const photoX=(w-photoWidth)/2
+      const photoTop=categoryKind==='beauty'?(story?390:335):categoryKind==='home'?(story?390:335):categoryKind==='digital'?(story?410:355):categoryKind==='fitness'?(story?365:305):(story?380:325)
       ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
-      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(margin,photoTop,photoWidth,photoHeight,30);ctx.fill();ctx.restore()
+      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(photoX,photoTop,photoWidth,photoHeight,categoryKind==='fashion'?12:categoryKind==='home'?48:30);ctx.fill();ctx.restore()
       if(creatorImage){
         const img=new Image()
         await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('Não foi possível abrir a foto selecionada.'));img.src=creatorImage})
@@ -1008,17 +1017,17 @@ export default function App(){
         if(artImageFit==='cover'){
           const scale=Math.max(maxW/img.width,maxH/img.height)*artImageZoom
           const dw=img.width*scale,dh=img.height*scale
-          ctx.save();ctx.beginPath();ctx.roundRect(margin+pad,photoTop+pad,maxW,maxH,18);ctx.clip()
-          ctx.drawImage(img,margin+pad+(maxW-dw)/2,photoTop+pad+(maxH-dh)/2,dw,dh)
+          ctx.save();ctx.beginPath();ctx.roundRect(photoX+pad,photoTop+pad,maxW,maxH,18);ctx.clip()
+          ctx.drawImage(img,photoX+pad+(maxW-dw)/2,photoTop+pad+(maxH-dh)/2,dw,dh)
           ctx.restore()
         }else{
           const scale=Math.min(maxW/img.width,maxH/img.height)
           const dw=img.width*scale,dh=img.height*scale
-          ctx.drawImage(img,margin+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
+          ctx.drawImage(img,photoX+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
         }
       }else{
         ctx.fillStyle=theme.middle;ctx.font='bold 90px Arial';ctx.textAlign='center'
-        ctx.fillText('✦',w/2,photoTop+photoHeight/2)
+        ctx.fillText('✦',photoX+photoWidth/2,photoTop+photoHeight/2)
         ctx.textAlign='left'
       }
       const titleY=photoTop+photoHeight+(story?105:85)
@@ -1026,19 +1035,19 @@ export default function App(){
       const words=productName.split(/\s+/);let line='',lines:string[]=[]
       for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>photoWidth&&line){lines.push(line);line=word}else line=test}
       if(line)lines.push(line)
-      lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,margin,titleY+index*68))
+      lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,photoX,titleY+index*68))
       let detailY=titleY+Math.min(lines.length,2)*68+20
       if(product?.price&&product.price!=='—'&&product.price!=='A definir'){
-        ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(product.price,margin,detailY+45);detailY+=82
+        ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(product.price,photoX,detailY+45);detailY+=82
       }
       const ctaY=Math.min(detailY+24,h-(story?300:220))
       if(spotlight){
-        ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,102,18);ctx.fill()
+        ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(photoX,ctaY,photoWidth,102,18);ctx.fill()
       }else{
-        ctx.fillStyle=editorial?'#30251f':accent;ctx.beginPath();ctx.roundRect(margin,ctaY,photoWidth,92,editorial?8:22);ctx.fill()
+        ctx.fillStyle=editorial?'#30251f':accent;ctx.beginPath();ctx.roundRect(photoX,ctaY,photoWidth,92,editorial?8:22);ctx.fill()
       }
       ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.textAlign='center'
-      ctx.fillText(spotlight?'VEJA OS DETALHES':'CONFIRA NO LINK',w/2,ctaY+(spotlight?63:58))
+      ctx.fillText(spotlight?'VEJA OS DETALHES':'CONFIRA NO LINK',photoX+photoWidth/2,ctaY+(spotlight?63:58))
       ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='22px Arial'
       ctx.fillText('Consulte preço e condições atualizados no anúncio',margin,h-72)
       setGeneratedArt(canvas.toDataURL('image/png'))
