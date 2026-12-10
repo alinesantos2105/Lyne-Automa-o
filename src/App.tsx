@@ -941,14 +941,14 @@ export default function App(){
         ?{start:'#171b32',middle:'#3d4d79',end:'#101326',accent:'#a9c5ff',label:'CONTEÚDO DIGITAL'}
         :{start:'#10091f',middle:'#281044',end:'#0b0812',accent:'#b78aff',label:category?category.toLocaleUpperCase('pt-BR').slice(0,28):'ACHADINHO EM DESTAQUE'}
       const bg=ctx.createLinearGradient(0,0,w,h)
-      if(editorial||showcase){bg.addColorStop(0,showcase?'#f3e8dc':'#f6f0e8');bg.addColorStop(1,showcase?'#d8e2d7':'#e9ddcf')}
+      if(editorial){bg.addColorStop(0,'#f6f0e8');bg.addColorStop(1,'#e9ddcf')}else if(showcase){bg.addColorStop(0,theme.start);bg.addColorStop(.58,theme.middle);bg.addColorStop(1,theme.end)}
       else if(spotlight){bg.addColorStop(0,'#171020');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#170d24')}
       else if(collage){bg.addColorStop(0,'#24143a');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#11101d')}
       else{bg.addColorStop(0,theme.start);bg.addColorStop(.55,theme.middle);bg.addColorStop(1,theme.end)}
       ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
       // Ilustrações específicas por nicho para variar a composição além das cores.
       const visualCategory=(category+' '+productName).toLocaleLowerCase('pt-BR')
-      const motif=editorial||showcase?'rgba(88,65,52,.20)':'rgba(255,255,255,.19)'
+      const motif=editorial?'rgba(88,65,52,.20)':showcase?theme.accent+'55':'rgba(255,255,255,.19)'
       const mx=w-205,my=story?285:225
       ctx.save();ctx.strokeStyle=motif;ctx.fillStyle=motif;ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round'
       if(/beleza|maqui|cosm|skin|cabelo|perfum|facial|massageador/.test(visualCategory)){
@@ -971,7 +971,7 @@ export default function App(){
         ctx.beginPath();ctx.arc(mx,my+35,65,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(mx+125,my-35);ctx.lineTo(mx+140,my+5);ctx.lineTo(mx+180,my+20);ctx.lineTo(mx+140,my+35);ctx.lineTo(mx+125,my+75);ctx.lineTo(mx+110,my+35);ctx.lineTo(mx+70,my+20);ctx.lineTo(mx+110,my+5);ctx.closePath();ctx.fill()
       }
       ctx.restore()
-      if(showcase||collage){ctx.save();ctx.globalAlpha=.2;ctx.fillStyle=showcase?'#b87852':theme.accent;ctx.beginPath();ctx.arc(w*.86,h*.24,190,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.14;ctx.beginPath();ctx.arc(w*.12,h*.72,145,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=showcase?'#9b6746':theme.accent;ctx.lineWidth=5;ctx.beginPath();ctx.arc(w*.84,h*.25,245,Math.PI*.15,Math.PI*1.35);ctx.stroke();ctx.restore()}
+      if(collage){ctx.save();ctx.globalAlpha=.2;ctx.fillStyle=theme.accent;ctx.beginPath();ctx.arc(w*.86,h*.24,190,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.14;ctx.beginPath();ctx.arc(w*.12,h*.72,145,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=theme.accent;ctx.lineWidth=5;ctx.beginPath();ctx.arc(w*.84,h*.25,245,Math.PI*.15,Math.PI*1.35);ctx.stroke();ctx.restore()}
       if(!editorial&&!showcase){
         const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
         glow.addColorStop(0,spotlight?'rgba(255,255,255,.17)':'rgba(255,255,255,.16)');glow.addColorStop(1,'rgba(255,255,255,0)')
@@ -981,22 +981,22 @@ export default function App(){
         ctx.beginPath();ctx.arc(80,h-180,110,Math.PI*1.1,Math.PI*1.9);ctx.stroke()
         ctx.restore()
       }
-      const ink=editorial||showcase?'#30251f':'#ffffff'
-      const muted=editorial||showcase?'#76675d':'rgba(255,255,255,.7)'
-      const accent=editorial||showcase?'#9b6746':spotlight?'#ff9868':theme.accent
+      const ink=editorial?'#30251f':'#ffffff'
+      const muted=editorial?'#76675d':'rgba(255,255,255,.7)'
+      const accent=editorial?'#9b6746':spotlight?'#ff9868':theme.accent
       const brand=(workspaceName||'LYNE').toLocaleUpperCase('pt-BR').trim()
-      ctx.fillStyle=editorial||showcase?'#76533e':theme.accent;ctx.font='bold 25px Arial'
+      ctx.fillStyle=editorial?'#76533e':theme.accent;ctx.font='bold 25px Arial'
       ctx.fillText(brand.slice(0,38),margin,story?105:88)
       ctx.fillStyle=accent;ctx.fillRect(margin,story?132:112,92,7)
       const tagY=story?190:164
       ctx.font='bold 20px Arial'
       const tagWidth=ctx.measureText(theme.label).width+38
-      ctx.fillStyle=editorial||showcase?'rgba(155,103,70,.13)':'rgba(255,255,255,.12)'
+      ctx.fillStyle=editorial?'rgba(155,103,70,.13)':'rgba(255,255,255,.12)'
       ctx.beginPath();ctx.roundRect(margin,tagY,tagWidth,42,18);ctx.fill()
-      ctx.fillStyle=editorial||showcase?'#76533e':theme.accent
+      ctx.fillStyle=editorial?'#76533e':theme.accent
       ctx.fillText(theme.label,margin+19,tagY+28)
       ctx.fillStyle=ink;ctx.font=editorial?'bold 52px Georgia':'bold 58px Arial'
-      const headline=editorial||showcase?'UMA ESCOLHA PARA CONHECER':spotlight?'OFERTA QUE MERECE ATENÇÃO':collage?'SEU PRÓXIMO ACHADO':'UM ACHADO PARA CONHECER'
+      const headline=editorial?'UMA ESCOLHA PARA CONHECER':showcase?'DESTAQUE DA CATEGORIA':spotlight?'OFERTA QUE MERECE ATENÇÃO':collage?'SEU PRÓXIMO ACHADO':'UM ACHADO PARA CONHECER'
       ctx.fillText(headline,margin,story?300:260)
       const photoTop=story?360:310,photoHeight=story?700:470,photoWidth=w-margin*2
       ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
