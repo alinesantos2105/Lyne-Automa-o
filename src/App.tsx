@@ -926,130 +926,162 @@ export default function App(){
       canvas.height=story?1920:1350
       const ctx=canvas.getContext('2d')
       if(!ctx)throw new Error('Seu navegador não conseguiu preparar a imagem.')
-      const w=canvas.width,h=canvas.height,margin=76
-      const editorial=artLayout==='editorial',spotlight=artLayout==='spotlight',showcase=artLayout==='showcase',collage=artLayout==='collage'
-      const category=(product?.category||'').toLocaleLowerCase('pt-BR')
-      const theme=/(beleza|maqui|cosm|skin|cabelo|perfum)/.test(category)
-        ?{start:'#28101f',middle:'#71334f',end:'#180d1c',accent:'#f0a6c5',label:'BELEZA & CUIDADO'}
-        :/(moda|acess|roupa|calçado|bolsa)/.test(category)
-        ?{start:'#241b20',middle:'#76515c',end:'#171017',accent:'#e8bd9a',label:'MODA & ESTILO'}
-        :/(casa|cozinha|decora|organiza|utilidade)/.test(category)
-        ?{start:'#102526',middle:'#27645f',end:'#0b1719',accent:'#8ed2bd',label:'CASA & ROTINA'}
-        :/(fitness|saúde|esport|bem-estar|nutri)/.test(category)
-        ?{start:'#14271f',middle:'#35664b',end:'#0b1714',accent:'#b6dc8b',label:'BEM-ESTAR & ROTINA'}
-        :/(infoproduto|digital|curso|e-book|ebook)/.test(category)
-        ?{start:'#171b32',middle:'#3d4d79',end:'#101326',accent:'#a9c5ff',label:'CONTEÚDO DIGITAL'}
-        :{start:'#10091f',middle:'#281044',end:'#0b0812',accent:'#b78aff',label:category?category.toLocaleUpperCase('pt-BR').slice(0,28):'ACHADINHO EM DESTAQUE'}
-      const bg=ctx.createLinearGradient(0,0,w,h)
-      if(editorial){bg.addColorStop(0,'#f6f0e8');bg.addColorStop(1,'#e9ddcf')}else if(showcase){bg.addColorStop(0,theme.start);bg.addColorStop(.58,theme.middle);bg.addColorStop(1,theme.end)}
-      else if(spotlight){bg.addColorStop(0,'#171020');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#170d24')}
-      else if(collage){bg.addColorStop(0,'#24143a');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#11101d')}
-      else{bg.addColorStop(0,theme.start);bg.addColorStop(.55,theme.middle);bg.addColorStop(1,theme.end)}
-      ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
-      // Ilustrações específicas por nicho para variar a composição além das cores.
-      const visualCategory=(category+' '+productName).toLocaleLowerCase('pt-BR')
-      const motif=editorial?'rgba(88,65,52,.20)':showcase?theme.accent+'55':'rgba(255,255,255,.19)'
-      const mx=w-205,my=story?285:225
-      ctx.save();ctx.strokeStyle=motif;ctx.fillStyle=motif;ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round'
-      if(/beleza|maqui|cosm|skin|cabelo|perfum|facial|massageador/.test(visualCategory)){
-        ctx.beginPath();ctx.roundRect(mx-65,my,78,145,17);ctx.fill();ctx.fillRect(mx-47,my-28,42,28)
-        ctx.beginPath();ctx.roundRect(mx+38,my+35,72,110,16);ctx.stroke()
-        ctx.beginPath();ctx.moveTo(mx+75,my-38);ctx.bezierCurveTo(mx+20,my+20,mx+40,my+62,mx+75,my+62);ctx.bezierCurveTo(mx+110,my+62,mx+130,my+20,mx+75,my-38);ctx.fill()
-      }else if(/moda|acess|roupa|calç|bolsa|vestido|sapato/.test(visualCategory)){
-        ctx.beginPath();ctx.arc(mx,my-25,22,Math.PI,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(mx,my-3);ctx.lineTo(mx-105,my+62);ctx.lineTo(mx+105,my+62);ctx.closePath();ctx.stroke()
-        ctx.beginPath();ctx.roundRect(mx+125,my+80,90,82,15);ctx.stroke();ctx.beginPath();ctx.arc(mx+170,my+80,23,Math.PI,Math.PI*2);ctx.stroke()
-      }else if(/casa|cozinha|decora|organiza|utilidade|lar/.test(visualCategory)){
-        ctx.beginPath();ctx.moveTo(mx-45,my+125);ctx.lineTo(mx+25,my-5);ctx.lineTo(mx+95,my+125);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(mx+25,my-5);ctx.lineTo(mx+25,my+145);ctx.stroke()
-        ctx.beginPath();ctx.moveTo(mx+135,my+145);ctx.lineTo(mx+135,my+45);ctx.quadraticCurveTo(mx+75,my+12,mx+98,my-5);ctx.quadraticCurveTo(mx+150,my+8,mx+135,my+75);ctx.quadraticCurveTo(mx+190,my+30,mx+205,my+58);ctx.quadraticCurveTo(mx+190,my+105,mx+135,my+95);ctx.stroke()
-      }else if(/fitness|saúde|esport|bem-estar|nutri|academia/.test(visualCategory)){
-        ctx.beginPath();ctx.roundRect(mx-75,my+40,150,25,12);ctx.fill();ctx.beginPath();ctx.roundRect(mx-108,my+8,28,90,9);ctx.fill();ctx.beginPath();ctx.roundRect(mx+80,my+8,28,90,9);ctx.fill()
-        ctx.beginPath();ctx.arc(mx+10,my+155,48,Math.PI*1.12,Math.PI*1.88);ctx.stroke()
-      }else if(/infoproduto|digital|curso|e-book|ebook|educa/.test(visualCategory)){
-        ctx.beginPath();ctx.roundRect(mx-100,my,210,145,16);ctx.stroke();ctx.beginPath();ctx.moveTo(mx-100,my+32);ctx.lineTo(mx+110,my+32);ctx.stroke()
-        ctx.beginPath();ctx.roundRect(mx-70,my+55,65,65,8);ctx.stroke();ctx.beginPath();ctx.moveTo(mx+18,my+62);ctx.lineTo(mx+82,my+62);ctx.moveTo(mx+18,my+87);ctx.lineTo(mx+82,my+87);ctx.moveTo(mx+18,my+112);ctx.lineTo(mx+65,my+112);ctx.stroke()
-      }else{
-        ctx.beginPath();ctx.arc(mx,my+35,65,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(mx+125,my-35);ctx.lineTo(mx+140,my+5);ctx.lineTo(mx+180,my+20);ctx.lineTo(mx+140,my+35);ctx.lineTo(mx+125,my+75);ctx.lineTo(mx+110,my+35);ctx.lineTo(mx+70,my+20);ctx.lineTo(mx+110,my+5);ctx.closePath();ctx.fill()
-      }
-      ctx.restore()
-      if(collage){ctx.save();ctx.globalAlpha=.2;ctx.fillStyle=theme.accent;ctx.beginPath();ctx.arc(w*.86,h*.24,190,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.14;ctx.beginPath();ctx.arc(w*.12,h*.72,145,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=theme.accent;ctx.lineWidth=5;ctx.beginPath();ctx.arc(w*.84,h*.25,245,Math.PI*.15,Math.PI*1.35);ctx.stroke();ctx.restore()}
-      if(!editorial&&!showcase){
-        const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
-        glow.addColorStop(0,spotlight?'rgba(255,255,255,.17)':'rgba(255,255,255,.16)');glow.addColorStop(1,'rgba(255,255,255,0)')
-        ctx.fillStyle=glow;ctx.fillRect(0,0,w,h)
-        ctx.save();ctx.globalAlpha=.18;ctx.strokeStyle=theme.accent;ctx.lineWidth=3
-        ctx.beginPath();ctx.arc(w-70,story?430:330,170,Math.PI*.15,Math.PI*1.35);ctx.stroke()
-        ctx.beginPath();ctx.arc(80,h-180,110,Math.PI*1.1,Math.PI*1.9);ctx.stroke()
-        ctx.restore()
-      }
-      const ink=editorial?'#30251f':'#ffffff'
-      const muted=editorial?'#76675d':'rgba(255,255,255,.7)'
-      const accent=editorial?'#9b6746':spotlight?'#ff9868':theme.accent
+      const w=canvas.width,h=canvas.height,m=76
+      const visual=(String(product?.category||'')+' '+productName).toLocaleLowerCase('pt-BR')
+      const kind=/(beleza|maqui|cosm|skin|cabelo|perfum|facial|massageador)/.test(visual)?'beauty'
+        :/(moda|acess|roupa|calç|bolsa|vestido|sapato|tênis|tenis)/.test(visual)?'fashion'
+        :/(casa|cozinha|decora|organiza|utilidade|lar|vaso|planta)/.test(visual)?'home'
+        :/(fitness|saúde|saude|esport|bem-estar|nutri|academia|treino)/.test(visual)?'fitness'
+        :/(infoproduto|digital|curso|e-book|ebook|educa|food plan)/.test(visual)?'digital':'general'
+      const themes={
+        beauty:{bg:'#f5e8e7',ink:'#38242b',muted:'#806b70',accent:'#b86f87',soft:'#e7c4cc',tag:'BELEZA & CUIDADO'},
+        fashion:{bg:'#eee9e1',ink:'#272321',muted:'#746a62',accent:'#98745d',soft:'#d8c7b8',tag:'MODA & ESTILO'},
+        home:{bg:'#e8eee8',ink:'#23352e',muted:'#63766b',accent:'#668b78',soft:'#c5d8ca',tag:'CASA & ROTINA'},
+        fitness:{bg:'#e8eee5',ink:'#203126',muted:'#627363',accent:'#537c58',soft:'#c4d5bd',tag:'BEM-ESTAR'},
+        digital:{bg:'#e9e9f5',ink:'#252641',muted:'#676987',accent:'#7775b8',soft:'#c9c8e8',tag:'CONTEÚDO DIGITAL'},
+        general:{bg:'#eee8f4',ink:'#30233b',muted:'#756781',accent:'#8965a8',soft:'#d8c8e7',tag:'ACHADINHO EM DESTAQUE'}
+      } as const
+      const theme=themes[kind]
       const brand=(workspaceName||'LYNE').toLocaleUpperCase('pt-BR').trim()
-      ctx.fillStyle=editorial?'#76533e':theme.accent;ctx.font='bold 25px Arial'
-      ctx.fillText(brand.slice(0,38),margin,story?105:88)
-      ctx.fillStyle=accent;ctx.fillRect(margin,story?132:112,92,7)
-      const tagY=story?190:164
-      ctx.font='bold 20px Arial'
-      const tagWidth=ctx.measureText(theme.label).width+38
-      ctx.fillStyle=editorial?'rgba(155,103,70,.13)':'rgba(255,255,255,.12)'
-      ctx.beginPath();ctx.roundRect(margin,tagY,tagWidth,42,18);ctx.fill()
-      ctx.fillStyle=editorial?'#76533e':theme.accent
-      ctx.fillText(theme.label,margin+19,tagY+28)
-      ctx.fillStyle=ink;ctx.font=editorial?'bold 52px Georgia':'bold 58px Arial'
-      const headline=editorial?'UMA ESCOLHA PARA CONHECER':showcase?'DESTAQUE DA CATEGORIA':spotlight?'OFERTA QUE MERECE ATENÇÃO':collage?'SEU PRÓXIMO ACHADO':'UM ACHADO PARA CONHECER'
-      ctx.fillText(headline,margin,story?300:260)
-      // Composição e proporção da foto variam conforme o nicho do produto.
-      const categoryKind=/(beleza|maqui|cosm|skin|cabelo|perfum|facial|massageador)/.test(visualCategory)?'beauty'
-        :/(moda|acess|roupa|calç|bolsa|vestido|sapato|tênis)/.test(visualCategory)?'fashion'
-        :/(casa|cozinha|decora|organiza|utilidade|lar|vaso|planta)/.test(visualCategory)?'home'
-        :/(fitness|saúde|esport|bem-estar|nutri|academia)/.test(visualCategory)?'fitness'
-        :/(infoproduto|digital|curso|e-book|ebook|educa)/.test(visualCategory)?'digital':'general'
-      const photoWidth=categoryKind==='beauty'?w-margin*2-260:categoryKind==='home'?w-margin*2-150:categoryKind==='digital'?w-margin*2-190:w-margin*2
-      const photoHeight=categoryKind==='beauty'?(story?690:570):categoryKind==='home'?(story?620:520):categoryKind==='fitness'?(story?540:400):categoryKind==='digital'?(story?600:490):(story?700:500)
-      const photoX=(w-photoWidth)/2
-      const photoTop=categoryKind==='beauty'?(story?390:335):categoryKind==='home'?(story?390:335):categoryKind==='digital'?(story?410:355):categoryKind==='fitness'?(story?365:305):(story?380:325)
-      ctx.save();ctx.shadowColor='rgba(0,0,0,.22)';ctx.shadowBlur=28;ctx.shadowOffsetY=12
-      ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(photoX,photoTop,photoWidth,photoHeight,categoryKind==='fashion'?12:categoryKind==='home'?48:30);ctx.fill();ctx.restore()
-      if(creatorImage){
-        const img=new Image()
-        await new Promise<void>((resolve,reject)=>{img.onload=()=>resolve();img.onerror=()=>reject(new Error('Não foi possível abrir a foto selecionada.'));img.src=creatorImage})
-        const pad=26,maxW=photoWidth-pad*2,maxH=photoHeight-pad*2
-        if(artImageFit==='cover'){
-          const scale=Math.max(maxW/img.width,maxH/img.height)*artImageZoom
-          const dw=img.width*scale,dh=img.height*scale
-          ctx.save();ctx.beginPath();ctx.roundRect(photoX+pad,photoTop+pad,maxW,maxH,18);ctx.clip()
-          ctx.drawImage(img,photoX+pad+(maxW-dw)/2,photoTop+pad+(maxH-dh)/2,dw,dh)
-          ctx.restore()
-        }else{
-          const scale=Math.min(maxW/img.width,maxH/img.height)
-          const dw=img.width*scale,dh=img.height*scale
-          ctx.drawImage(img,photoX+(photoWidth-dw)/2,photoTop+(photoHeight-dh)/2,dw,dh)
+      const editorial=artLayout==='editorial'
+      const spotlight=artLayout==='spotlight'
+      const showcase=artLayout==='showcase'
+      const collage=artLayout==='collage'
+      const dark=spotlight||collage
+      const ink=dark?'#ffffff':theme.ink
+      const muted=dark?'rgba(255,255,255,.76)':theme.muted
+      const accent=dark?(spotlight?'#ffb17d':theme.soft):theme.accent
+      const base=dark?(kind==='fitness'?'#172a20':kind==='beauty'?'#321d2a':kind==='home'?'#1d3029':kind==='digital'?'#20213d':'#261b30'):theme.bg
+      ctx.fillStyle=base;ctx.fillRect(0,0,w,h)
+      const wash=ctx.createLinearGradient(0,0,w,h)
+      wash.addColorStop(0,dark?theme.accent+'55':theme.soft+'88')
+      wash.addColorStop(1,'rgba(255,255,255,0)')
+      ctx.fillStyle=wash;ctx.fillRect(0,0,w,h)
+      const rounded=(x:number,y:number,width:number,height:number,r:number,color:string)=>{
+        ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,width,height,r);ctx.fill()
+      }
+      const write=(text:string,x:number,y:number,maxWidth:number,size:number,font:string,color:string,lineHeight:number,maxLines=2)=>{
+        ctx.fillStyle=color;ctx.font='bold '+size+'px '+font
+        const words=text.split(/\s+/);let line='';let row=0
+        for(const word of words){
+          const test=line?line+' '+word:word
+          if(ctx.measureText(test).width>maxWidth&&line){
+            ctx.fillText(line,x,y+row*lineHeight);row++;line=word
+            if(row>=maxLines)return
+          }else line=test
         }
+        if(line&&row<maxLines)ctx.fillText(line,x,y+row*lineHeight)
+      }
+      const pill=(label:string,x:number,y:number)=>{
+        ctx.font='bold 20px Arial'
+        const width=ctx.measureText(label).width+34
+        rounded(x,y,width,42,21,dark?'rgba(255,255,255,.14)':theme.soft+'99')
+        ctx.fillStyle=accent;ctx.fillText(label,x+17,y+28)
+      }
+      const cta=(label:string,x:number,y:number,width:number)=>{
+        rounded(x,y,width,86,showcase?10:collage?30:18,accent)
+        ctx.fillStyle=dark?'#241b2b':'#ffffff';ctx.font='bold 29px Arial';ctx.textAlign='center'
+        ctx.fillText(label,x+width/2,y+55);ctx.textAlign='left'
+      }
+      let img:HTMLImageElement|null=null
+      if(creatorImage){
+        img=new Image()
+        await new Promise<void>((resolve,reject)=>{img!.onload=()=>resolve();img!.onerror=()=>reject(new Error('Não foi possível abrir a foto selecionada.'));img!.src=creatorImage})
+      }
+      const photo=(x:number,y:number,width:number,height:number,radius:number,fit:'cover'|'contain'='cover')=>{
+        ctx.save()
+        ctx.shadowColor='rgba(25,18,25,.18)';ctx.shadowBlur=32;ctx.shadowOffsetY=14
+        rounded(x,y,width,height,radius,'#ffffff')
+        ctx.restore()
+        const pad=img&&fit==='contain'?25:0
+        if(img){
+          const iw=width-pad*2,ih=height-pad*2
+          const scale=(fit==='cover'?Math.max(iw/img!.width,ih/img!.height):Math.min(iw/img!.width,ih/img!.height))*artImageZoom
+          const dw=img!.width*scale,dh=img!.height*scale
+          ctx.save();ctx.beginPath();ctx.roundRect(x+pad,y+pad,width-pad*2,height-pad*2,Math.max(4,radius-8));ctx.clip()
+          ctx.drawImage(img!,x+width/2-dw/2,y+height/2-dh/2,dw,dh);ctx.restore()
+        }else{
+          const grad=ctx.createLinearGradient(x,y,x+width,y+height)
+          grad.addColorStop(0,theme.soft);grad.addColorStop(1,theme.accent+'88')
+          ctx.save();ctx.beginPath();ctx.roundRect(x,y,width,height,radius);ctx.clip();ctx.fillStyle=grad;ctx.fillRect(x,y,width,height)
+          ctx.fillStyle=dark?'rgba(255,255,255,.85)':theme.accent;ctx.font='bold 100px Georgia';ctx.textAlign='center';ctx.fillText('✦',x+width/2,y+height/2+32);ctx.textAlign='left';ctx.restore()
+        }
+      }
+      const price=product?.price&&product.price!=='—'&&product.price!=='A definir'?product.price:''
+      const titleY=story?1450:1010
+      // Cada nicho recebe uma composição com posições e proporções próprias.
+      if(kind==='beauty'){
+        ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
+        pill(theme.tag,m,story?160:135)
+        write('UM MOMENTO DE CUIDADO',m,story?300:265,570,story?55:48,'Georgia',ink,60,2)
+        ctx.fillStyle=muted;ctx.font='24px Arial';ctx.fillText('Pequenos detalhes que fazem parte da sua rotina',m,story?425:375)
+        ctx.save();ctx.fillStyle=theme.soft+'99';ctx.beginPath();ctx.arc(w*.76,h*.40,story?360:290,0,Math.PI*2);ctx.fill();ctx.restore()
+        photo(story?170:390,story?520:390,story?740:560,story?690:540,story?250:280,'contain')
+        write(productName,m,story?1320:1000,w-2*m,story?48:43,'Arial',ink,54,2)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(price,m,story?1490:1120)}
+        cta('CONHEÇA A OFERTA',m,story?1600:1190,w-2*m)
+      }else if(kind==='fashion'){
+        ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
+        pill(theme.tag,m,story?160:135)
+        write('SEU ESTILO, SUA ESCOLHA',m,story?285:255,w-2*m,story?55:50,'Georgia',ink,60,2)
+        photo(m,story?430:365,w-2*m,story?830:650,collage?12:showcase?90:26,'cover')
+        rounded(m,story?1300:1030,w-2*m,story?420:310,24,dark?'#332832':'#ffffff')
+        write(productName,m+34,story?1380:1105,w-2*m-68,story?48:44,'Arial',dark?'#ffffff':theme.ink,54,2)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m+34,story?1515:1220)}
+        cta('VER DETALHES',m+34,story?1580:1250,w-2*m-68)
+      }else if(kind==='home'){
+        ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
+        pill(theme.tag,m,story?160:135)
+        write('MAIS CHARME PARA O SEU ESPAÇO',m,story?285:250,w-2*m,story?51:47,'Georgia',ink,58,2)
+        photo(m,story?440:365,w-2*m,story?760:610,showcase?100:30,'cover')
+        ctx.fillStyle=muted;ctx.font='24px Arial';ctx.fillText('Uma ideia para inspirar sua casa e sua rotina',m,story?1260:1030)
+        write(productName,m,story?1360:1110,w-2*m,story?47:42,'Arial',ink,52,2)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m,story?1515:1220)}
+        cta('CONFIRA NO ANÚNCIO',m,story?1600:1250,w-2*m)
+      }else if(kind==='fitness'){
+        ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
+        pill(theme.tag,m,story?160:135)
+        write('FOCO NO SEU BEM-ESTAR',m,story?290:250,w-2*m,story?58:52,'Arial',ink,62,2)
+        photo(m,story?470:380,w-2*m,story?590:440,collage?12:showcase?95:28,'cover')
+        rounded(m,story?1120:875,w-2*m,story?480:330,26,dark?'#263b2c':'#ffffff')
+        write(productName,m+34,story?1205:950,w-2*m-68,story?47:43,'Arial',dark?'#ffffff':ink,53,2)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m+34,story?1350:1060)}
+        cta('SAIBA MAIS',m+34,story?1430:1110,w-2*m-68)
+      }else if(kind==='digital'){
+        ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
+        pill(theme.tag,m,story?160:135)
+        write('CONHECIMENTO QUE ACOMPANHA VOCÊ',m,story?285:250,w-2*m,story?51:46,'Georgia',ink,58,2)
+        const dx=story?145:185,dy=story?470:360,dw=story?790:710,dh=story?720:590
+        rounded(dx-18,dy-18,dw+36,dh+36,48,'#25243c')
+        rounded(dx,dy,dw,dh,32,'#f8f7ff')
+        if(img){
+          const scale=Math.min((dw-55)/img.width,(dh-55)/img.height)*artImageZoom
+          const iw=img.width*scale,ih=img.height*scale
+          ctx.save();ctx.beginPath();ctx.roundRect(dx+25,dy+25,dw-50,dh-50,20);ctx.clip();ctx.drawImage(img,dx+(dw-iw)/2,dy+(dh-ih)/2,iw,ih);ctx.restore()
+        }else{
+          ctx.fillStyle=theme.accent;ctx.font='bold 74px Georgia';ctx.textAlign='center';ctx.fillText('SEU PRÓXIMO',w/2,dy+dh*.43);ctx.fillText('APRENDIZADO',w/2,dy+dh*.56);ctx.textAlign='left'
+        }
+        write(productName,m,story?1280:1000,w-2*m,story?48:43,'Arial',ink,54,2)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m,story?1415:1100)}
+        cta('CONHEÇA O CONTEÚDO',m,story?1510:1170,w-2*m)
       }else{
-        ctx.fillStyle=theme.middle;ctx.font='bold 90px Arial';ctx.textAlign='center'
-        ctx.fillText('✦',photoX+photoWidth/2,photoTop+photoHeight/2)
-        ctx.textAlign='left'
+        ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
+        pill(theme.tag,m,story?160:135)
+        write('UM ACHADO PARA CONHECER',m,story?300:265,w-2*m,story?58:52,'Georgia',ink,62,2)
+        photo(m,story?440:355,w-2*m,story?700:570,collage?12:showcase?100:28,'cover')
+        write(productName,m,story?1230:970,w-2*m,story?48:43,'Arial',ink,54,2)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m,story?1380:1080)}
+        cta('CONFIRA NO LINK',m,story?1480:1150,w-2*m)
       }
-      const titleY=photoTop+photoHeight+(story?105:85)
-      ctx.fillStyle=ink;ctx.font=editorial?'bold 62px Georgia':'bold 58px Arial'
-      const words=productName.split(/\s+/);let line='',lines:string[]=[]
-      for(const word of words){const test=line?line+' '+word:word;if(ctx.measureText(test).width>photoWidth&&line){lines.push(line);line=word}else line=test}
-      if(line)lines.push(line)
-      lines.slice(0,2).forEach((item,index)=>ctx.fillText(item,photoX,titleY+index*68))
-      let detailY=titleY+Math.min(lines.length,2)*68+20
-      if(product?.price&&product.price!=='—'&&product.price!=='A definir'){
-        ctx.fillStyle=accent;ctx.font='bold 52px Arial';ctx.fillText(product.price,photoX,detailY+45);detailY+=82
+      // Assinatura discreta e elementos gráficos mudam conforme o estilo escolhido.
+      if(editorial){
+        ctx.strokeStyle=dark?'rgba(255,255,255,.55)':theme.accent;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(m,h-115);ctx.lineTo(w-m,h-115);ctx.stroke()
+      }else if(collage){
+        ctx.save();ctx.globalAlpha=.35;ctx.fillStyle=accent;ctx.beginPath();ctx.arc(w-65,story?320:245,story?100:75,0,Math.PI*2);ctx.fill();ctx.restore()
+      }else if(spotlight){
+        ctx.fillStyle=accent;ctx.fillRect(0,h-24,w,24)
       }
-      const ctaY=Math.min(detailY+24,h-(story?300:220))
-      if(spotlight){
-        ctx.fillStyle=accent;ctx.beginPath();ctx.roundRect(photoX,ctaY,photoWidth,102,18);ctx.fill()
-      }else{
-        ctx.fillStyle=editorial?'#30251f':accent;ctx.beginPath();ctx.roundRect(photoX,ctaY,photoWidth,92,editorial?8:22);ctx.fill()
-      }
-      ctx.fillStyle='#ffffff';ctx.font='bold 34px Arial';ctx.textAlign='center'
-      ctx.fillText(spotlight?'VEJA OS DETALHES':'CONFIRA NO LINK',photoX+photoWidth/2,ctaY+(spotlight?63:58))
-      ctx.textAlign='left';ctx.fillStyle=muted;ctx.font='22px Arial'
-      ctx.fillText('Consulte preço e condições atualizados no anúncio',margin,h-72)
+      ctx.fillStyle=muted;ctx.font='20px Arial';ctx.fillText('Consulte preço e condições atualizados no anúncio',m,h-62)
       setGeneratedArt(canvas.toDataURL('image/png'))
     }catch(error){console.error('Erro ao criar arte:',error);alert(error instanceof Error?error.message:'Não foi possível criar a arte.')}
     finally{setArtBusy(false)}
