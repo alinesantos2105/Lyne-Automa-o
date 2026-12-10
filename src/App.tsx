@@ -946,6 +946,31 @@ export default function App(){
       else if(collage){bg.addColorStop(0,'#24143a');bg.addColorStop(.55,theme.middle);bg.addColorStop(1,'#11101d')}
       else{bg.addColorStop(0,theme.start);bg.addColorStop(.55,theme.middle);bg.addColorStop(1,theme.end)}
       ctx.fillStyle=bg;ctx.fillRect(0,0,w,h)
+      // Ilustrações específicas por nicho para variar a composição além das cores.
+      const visualCategory=(category+' '+productName).toLocaleLowerCase('pt-BR')
+      const motif=editorial||showcase?'rgba(88,65,52,.20)':'rgba(255,255,255,.19)'
+      const mx=w-205,my=story?285:225
+      ctx.save();ctx.strokeStyle=motif;ctx.fillStyle=motif;ctx.lineWidth=9;ctx.lineCap='round';ctx.lineJoin='round'
+      if(/beleza|maqui|cosm|skin|cabelo|perfum|facial|massageador/.test(visualCategory)){
+        ctx.beginPath();ctx.roundRect(mx-65,my,78,145,17);ctx.fill();ctx.fillRect(mx-47,my-28,42,28)
+        ctx.beginPath();ctx.roundRect(mx+38,my+35,72,110,16);ctx.stroke()
+        ctx.beginPath();ctx.moveTo(mx+75,my-38);ctx.bezierCurveTo(mx+20,my+20,mx+40,my+62,mx+75,my+62);ctx.bezierCurveTo(mx+110,my+62,mx+130,my+20,mx+75,my-38);ctx.fill()
+      }else if(/moda|acess|roupa|calç|bolsa|vestido|sapato/.test(visualCategory)){
+        ctx.beginPath();ctx.arc(mx,my-25,22,Math.PI,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(mx,my-3);ctx.lineTo(mx-105,my+62);ctx.lineTo(mx+105,my+62);ctx.closePath();ctx.stroke()
+        ctx.beginPath();ctx.roundRect(mx+125,my+80,90,82,15);ctx.stroke();ctx.beginPath();ctx.arc(mx+170,my+80,23,Math.PI,Math.PI*2);ctx.stroke()
+      }else if(/casa|cozinha|decora|organiza|utilidade|lar/.test(visualCategory)){
+        ctx.beginPath();ctx.moveTo(mx-45,my+125);ctx.lineTo(mx+25,my-5);ctx.lineTo(mx+95,my+125);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.moveTo(mx+25,my-5);ctx.lineTo(mx+25,my+145);ctx.stroke()
+        ctx.beginPath();ctx.moveTo(mx+135,my+145);ctx.lineTo(mx+135,my+45);ctx.quadraticCurveTo(mx+75,my+12,mx+98,my-5);ctx.quadraticCurveTo(mx+150,my+8,mx+135,my+75);ctx.quadraticCurveTo(mx+190,my+30,mx+205,my+58);ctx.quadraticCurveTo(mx+190,my+105,mx+135,my+95);ctx.stroke()
+      }else if(/fitness|saúde|esport|bem-estar|nutri|academia/.test(visualCategory)){
+        ctx.beginPath();ctx.roundRect(mx-75,my+40,150,25,12);ctx.fill();ctx.beginPath();ctx.roundRect(mx-108,my+8,28,90,9);ctx.fill();ctx.beginPath();ctx.roundRect(mx+80,my+8,28,90,9);ctx.fill()
+        ctx.beginPath();ctx.arc(mx+10,my+155,48,Math.PI*1.12,Math.PI*1.88);ctx.stroke()
+      }else if(/infoproduto|digital|curso|e-book|ebook|educa/.test(visualCategory)){
+        ctx.beginPath();ctx.roundRect(mx-100,my,210,145,16);ctx.stroke();ctx.beginPath();ctx.moveTo(mx-100,my+32);ctx.lineTo(mx+110,my+32);ctx.stroke()
+        ctx.beginPath();ctx.roundRect(mx-70,my+55,65,65,8);ctx.stroke();ctx.beginPath();ctx.moveTo(mx+18,my+62);ctx.lineTo(mx+82,my+62);ctx.moveTo(mx+18,my+87);ctx.lineTo(mx+82,my+87);ctx.moveTo(mx+18,my+112);ctx.lineTo(mx+65,my+112);ctx.stroke()
+      }else{
+        ctx.beginPath();ctx.arc(mx,my+35,65,0,Math.PI*2);ctx.stroke();ctx.beginPath();ctx.moveTo(mx+125,my-35);ctx.lineTo(mx+140,my+5);ctx.lineTo(mx+180,my+20);ctx.lineTo(mx+140,my+35);ctx.lineTo(mx+125,my+75);ctx.lineTo(mx+110,my+35);ctx.lineTo(mx+70,my+20);ctx.lineTo(mx+110,my+5);ctx.closePath();ctx.fill()
+      }
+      ctx.restore()
       if(showcase||collage){ctx.save();ctx.globalAlpha=.2;ctx.fillStyle=showcase?'#b87852':theme.accent;ctx.beginPath();ctx.arc(w*.86,h*.24,190,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.14;ctx.beginPath();ctx.arc(w*.12,h*.72,145,0,Math.PI*2);ctx.fill();ctx.globalAlpha=.55;ctx.strokeStyle=showcase?'#9b6746':theme.accent;ctx.lineWidth=5;ctx.beginPath();ctx.arc(w*.84,h*.25,245,Math.PI*.15,Math.PI*1.35);ctx.stroke();ctx.restore()}
       if(!editorial&&!showcase){
         const glow=ctx.createRadialGradient(w*.78,h*.18,8,w*.78,h*.18,w*.72)
