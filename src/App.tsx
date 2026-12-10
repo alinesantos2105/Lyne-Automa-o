@@ -1027,8 +1027,8 @@ export default function App(){
         photo(m,story?430:365,w-2*m,story?830:650,collage?12:showcase?90:26,'cover')
         rounded(m,story?1300:1030,w-2*m,story?420:310,24,dark?'#332832':'#ffffff')
         write(productName,m+34,story?1380:1105,w-2*m-68,story?48:44,'Arial',dark?'#ffffff':theme.ink,54,2)
-        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m+34,story?1515:1220)}
-        cta('VER DETALHES',m+34,story?1580:1250,w-2*m-68)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m+34,story?1515:1180)}
+        cta('VER DETALHES',m+34,story?1580:1210,w-2*m-68)
       }else if(kind==='home'){
         ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
         pill(theme.tag,m,story?160:135)
@@ -1036,8 +1036,8 @@ export default function App(){
         photo(m,story?440:365,w-2*m,story?760:610,showcase?100:30,'cover')
         ctx.fillStyle=muted;ctx.font='24px Arial';ctx.fillText('Uma ideia para inspirar sua casa e sua rotina',m,story?1260:1030)
         write(productName,m,story?1360:1110,w-2*m,story?47:42,'Arial',ink,52,2)
-        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m,story?1515:1220)}
-        cta('CONFIRA NO ANÚNCIO',m,story?1600:1250,w-2*m)
+        if(price){ctx.fillStyle=accent;ctx.font='bold 50px Arial';ctx.fillText(price,m,story?1515:1180)}
+        cta('CONFIRA NO ANÚNCIO',m,story?1600:1210,w-2*m)
       }else if(kind==='fitness'){
         ctx.fillStyle=ink;ctx.font='bold 27px Arial';ctx.fillText(brand.slice(0,34),m,story?105:88)
         pill(theme.tag,m,story?160:135)
@@ -1081,7 +1081,7 @@ export default function App(){
       }else if(spotlight){
         ctx.fillStyle=accent;ctx.fillRect(0,h-24,w,24)
       }
-      ctx.fillStyle=muted;ctx.font='20px Arial';ctx.fillText('Consulte preço e condições atualizados no anúncio',m,h-62)
+      ctx.fillStyle=muted;ctx.font='20px Arial';ctx.fillText('Consulte preço e condições atualizados no anúncio',m,h-28)
       setGeneratedArt(canvas.toDataURL('image/png'))
     }catch(error){console.error('Erro ao criar arte:',error);alert(error instanceof Error?error.message:'Não foi possível criar a arte.')}
     finally{setArtBusy(false)}
